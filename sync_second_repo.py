@@ -54,20 +54,20 @@ BASE_TOP_FILES = [
 ]
 
 SANDBOX_DESCS = {
-    "only_MLSD": "第一批(已停) | 多尺度局部-周围差分特征块 (MLSD)",
-    "only_CFAF": "第一批(已停) | 跨尺度双向互导与特征仲裁融合头 (CFAF)",
-    "only_FSPC": "第一批(已停) | 前景-外围环带三元原型校准块 (FSPC)",
-    "DC_UNet": "诊断对比版 | 结构隔离双路径网络（含 branches 诊断脚本）",
-    "only_ConfMixSup": "第二批 #1 | 单视图置信度降权简版 (Dice+CE 同步加权)",
-    "ctrl_SpatialStrong": "第二批 对照 | 普通空域强增强配对对照（与 #4 同预算）",
-    "only_WSP_Dual": "第二批 #4 | 小波子带结构保持强弱双流 (WSP-Dual)",
-    "only_HIP_BCP": "第二批 #2 | 前景完整性引导固定面积随机矩形混合",
-    "only_UMS_BCP": "第二批 #3 | 尺度自适应金字塔切块 (UMS-BCP)",
-    "only_DACR_Head": "第二批 #7 | 多尺度空洞上下文零初始化修正头 (aux=0)",
-    "only_FeatDrop": "第二批 #6 | 共享解码器瓶颈双掩码单向扰动",
-    "only_WFD_Skip": "第二批 #8 | 小波频空解耦跳连注意力块",
-    "only_DualStrong": "第二批 #5 | 频空异质双强流协同",
-    "only_DC_UNet": "第二批 #9 | 结构隔离双路径凸组合网络",
+    "only_MLSD": "第一批(已停) · 多尺度局部-周围差分特征块 (MLSD)",
+    "only_CFAF": "第一批(已停) · 跨尺度双向互导与特征仲裁融合头 (CFAF)",
+    "only_FSPC": "第一批(已停) · 前景-外围环带三元原型校准块 (FSPC)",
+    "DC_UNet": "诊断对比版 · 结构隔离双路径网络（含 branches 诊断脚本）",
+    "only_ConfMixSup": "第二批 #1 · 单视图置信度降权简版 (Dice+CE 同步加权)",
+    "ctrl_SpatialStrong": "第二批 对照 · 普通空域强增强配对对照（与 #4 同预算）",
+    "only_WSP_Dual": "第二批 #4 · 小波子带结构保持强弱双流 (WSP-Dual)",
+    "only_HIP_BCP": "第二批 #2 · 前景完整性引导固定面积随机矩形混合",
+    "only_UMS_BCP": "第二批 #3 · 尺度自适应金字塔切块 (UMS-BCP)",
+    "only_DACR_Head": "第二批 #7 · 多尺度空洞上下文零初始化修正头 (aux=0)",
+    "only_FeatDrop": "第二批 #6 · 共享解码器瓶颈双掩码单向扰动",
+    "only_WFD_Skip": "第二批 #8 · 小波频空解耦跳连注意力块",
+    "only_DualStrong": "第二批 #5 · 频空异质双强流协同",
+    "only_DC_UNet": "第二批 #9 · 结构隔离双路径凸组合网络",
 }
 
 GITIGNORE_TEXT = """# Hard block weights, datasets, logs, caches, and oversized artifacts
