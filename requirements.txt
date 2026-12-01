@@ -1,0 +1,24 @@
+# Core deep learning & array runtime (tested on Python 3.9+ / PyTorch 2.6.0+cu124)
+torch>=2.1.0
+torchvision>=0.16.0
+numpy>=1.24.0
+scipy>=1.10.0
+Pillow>=9.5.0
+
+# Medical image metrics, augmentation, and visualization
+medpy>=0.4.0
+matplotlib>=3.7.0
+scikit-image>=0.21.0
+opencv-python>=4.8.0
+PyYAML>=6.0
+
+# Model backbones & utilities (for full comparison suite)
+timm>=0.9.0
+einops>=0.7.0
+tensorboardX>=2.6
+tensorboard>=2.14.0
+tqdm>=4.65.0
+h5py>=3.9.0
+
+# Note: All wavelet sandboxes (#4 WSP_Dual, #5 DualStrong, #8 WFD_Skip) implement
+# 2D Haar DWT/IDWT natively in pure PyTorch with zero external pywt dependency.

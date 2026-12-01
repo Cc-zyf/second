@@ -1,17 +1,17 @@
 # 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)
 
-> 生成时间：2026-12-01 16:39:31 +0800
+> 生成时间：2026-12-01 16:49:01 +0800
 > 调度器模式：`pool_val_circuit_breaker` ｜ 并发通道：`[1, 2, 3, 4, 5]` ｜ 验证集熔断阈值：`BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%`
 
 ## 一、当前正在 GPU 运行的任务
 
 | 通道 | 沙盒方法 | 数据集 | 比例 | 阶段耗时 (min) | 峰值显存 (MB) |
 |---:|---|---|---:|---:|---:|
-| CH1 | `only_ConfMixSup` | BUSI | 10% | 87.7 | 1904.0 |
-| CH2 | `ctrl_SpatialStrong` | BUSI | 10% | 86.9 | 1896.0 |
-| CH3 | `only_WSP_Dual` | BUSI | 10% | 86.2 | 1896.0 |
-| CH4 | `only_HIP_BCP` | BUSI | 10% | 51.8 | 1248.0 |
-| CH5 | `only_UMS_BCP` | BUSI | 10% | 51.1 | 1248.0 |
+| CH1 | `only_ConfMixSup` | BUSI | 10% | 97.0 | 1904.0 |
+| CH2 | `ctrl_SpatialStrong` | BUSI | 10% | 96.2 | 1896.0 |
+| CH3 | `only_WSP_Dual` | BUSI | 10% | 95.5 | 1896.0 |
+| CH4 | `only_HIP_BCP` | BUSI | 10% | 61.1 | 1248.0 |
+| CH5 | `only_UMS_BCP` | BUSI | 10% | 60.3 | 1248.0 |
 
 - 调度统计：已完成 `0` ｜ 失败 `0` ｜ 熔断取消 `0` ｜ 待跑 `75`
 

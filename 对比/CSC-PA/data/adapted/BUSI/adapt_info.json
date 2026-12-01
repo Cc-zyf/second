@@ -1,0 +1,17 @@
+{
+  "method": "CSC-PA",
+  "dataset": "BUSI",
+  "source": "/home/zyf/Desktop/第二方向/数据集/当前/BUSI",
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/BUSI/seed1337",
+  "n_images": 647,
+  "groups": {
+    "10pct/labeled": 52,
+    "10pct/unlabeled": 465,
+    "20pct/labeled": 103,
+    "20pct/unlabeled": 414,
+    "val": 64,
+    "test": 66
+  },
+  "list_format": "img/<name>",
+  "new_links": 1294
+}

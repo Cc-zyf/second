@@ -1,0 +1,17 @@
+{
+  "method": "CSC-PA",
+  "dataset": "DDTI",
+  "source": "/home/zyf/Desktop/第二方向/数据集/当前/DDTI",
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/DDTI/seed1337",
+  "n_images": 637,
+  "groups": {
+    "10pct/labeled": 51,
+    "10pct/unlabeled": 458,
+    "20pct/labeled": 102,
+    "20pct/unlabeled": 407,
+    "val": 63,
+    "test": 65
+  },
+  "list_format": "img/<name>",
+  "new_links": 1274
+}

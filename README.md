@@ -12,11 +12,11 @@
 围绕 **BCP (Bidirectional Copy-Paste, CVPR 2023)** 半监督医学图像分割框架，面向**低对比度、斑点噪声强、边界模糊的超声病灶分割**，通过严格单变量消融与渐进叠加，寻找在 **4 个超声数据集 × 2 个标注比例（共 8 格）** 上均能稳定超越原版 BCP 及当前最强对比方法（`β-FFT` / `AD-MT` / `ABD`）的**模块化、可解释、可消融、可画模块图**的改进方法。
 
 ### 1.2 统一实验协议（所有对比基线与创新沙盒严格对齐）
-- **数据集（共 4 个，全量固定 2D PNG）**：
-  - `BUSI`（乳腺超声）：`10% = 44 labeled / 394 unlabeled`、`20% = 88 / 350`、`val = 64`、`test = 145`
-  - `DDTI`（甲状腺超声）：`10% = 42 / 381`、`20% = 85 / 338`、`val = 63`、`test = 149`
-  - `TN3K`（甲状腺结节超声）：`10% = 230 / 2073`、`20% = 461 / 1842`、`val = 576`、`test = 614`
-  - `BUSI-WHU`（乳腺超声外部验证）：`10% = 56 / 501`、`20% = 112 / 445`、`val = 139`、`test = 231`
+- **数据集（共 4 个，全量固定 2D PNG，数值与 `semi_supervised_splits/*/seed1337/split_info.json` 严格一致）**：
+  - `BUSI`（乳腺超声，`train=517`）：`10% = 52 labeled / 465 unlabeled`、`20% = 103 labeled / 414 unlabeled`、`val = 64`、`test = 66`
+  - `DDTI`（甲状腺超声，`train=509`）：`10% = 51 labeled / 458 unlabeled`、`20% = 102 labeled / 407 unlabeled`、`val = 63`、`test = 65`
+  - `TN3K`（甲状腺结节超声，`train=2303`）：`10% = 230 labeled / 2073 unlabeled`、`20% = 461 labeled / 1842 unlabeled`、`val = 576`、`test = 614`
+  - `BUSI-WHU`（乳腺超声外部验证，`train=647`）：`10% = 65 labeled / 582 unlabeled`、`20% = 129 labeled / 518 unlabeled`、`val = 139`、`test = 141`
   - 全部病例名单固定在 `semi_supervised_splits/<DATASET>/seed1337/` 下（无跨方法数据划分差异）。
 - **骨干网络与训练设置**：
   - 主干：2D `UNet_2d`（`1.8265M` 参数，`in_chns=1, class_num=2`，输入 `256×256`）
@@ -118,15 +118,18 @@
 ├── README.md                              # 本总览说明（AI 入口文档）
 ├── LIVE_STATUS.md                         # 自动同步的实时运行状态、已完成 Val/Test 指标与熔断判定
 ├── CHANGELOG.md                           # 每次自动/手动提交的变更摘要
+├── requirements.txt                       # 运行依赖清单（基于 PyTorch + CUDA 环境）
+├── SPLIT_MANIFEST.json                    # 原始数据划分总清单（所有沙盒启动完整性校验必需）
 ├── publish_bcp_create.py                  # BCP_create 状态看板发布脚本
 ├── sync_second_repo.py                    # 纯代码+结果允许清单镜像与 GitHub 自动同步脚本
 ├── semi/                                  # 公共数据加载(common.py)、可复现性(repro.py)与清单定义
 ├── semi_supervised_splits/                # 4 数据集 × seed1337 固定 labeled/unlabeled/val/test 名单
 ├── tools/                                 # 划分生成、显存测速、后处理与重测工具
 ├── docs/                                  # 历次全量对比重测报告与超参显存耗时总表
+├── runs/                                  # 13 个对比基线的统一启动与重测评估入口脚本
 ├── 对比/                                   # 13 个对比基线源码与各自 result/*/*/seed1337/seedfix-r1/*.json
 └── 基线/                                   # 创新沙盒调度器、bcp_val_baseline.json 与 14 个沙盒源码及结果 JSON
-    ├── dispatch_bcp_pool_queue.py         # 5 通道 + 分档验证集熔断主调度器
+    ├── dispatch_bcp_pool_queue.py         # 5 通道 + 分档验证集熔断主调度器（使用 sys.executable 可跨机运行）
     ├── dispatch_bcp_create_queue.py       # 第一批旧调度器（已停跑归档）
     ├── bcp_val_baseline.json              # 原版 BCP 8 格同协议 Validation Dice 基准
     ├── only_MLSD / only_CFAF / only_FSPC  # 第一批（已停跑归档）
@@ -134,3 +137,44 @@
 ```
 
 > **协作说明**：本仓库配置了变化触发式自动同步（检测到代码、文档、配置或新完成结果 `*.json` 变更后自动更新 `LIVE_STATUS.md`、记录 `CHANGELOG.md` 并推送到 `main`）。如需审查最新代码改动，直接查看最近 `git log` / diff 即可。
+---
+
+## 7. 独立克隆运行指南（Quick Start）
+
+本仓库除原始图像数据集外，已包含运行全部实验所需的**源码、依赖清单、`SPLIT_MANIFEST.json`、`semi_supervised_splits/` 固定名单及 `runs/` 启动器**；将仓库单独 `git clone` 到另一台有 GPU 的机器后，按以下步骤即可直接运行：
+
+### 7.1 安装环境
+```bash
+git clone https://github.com/Cc-zyf/second.git
+cd second
+pip install -r requirements.txt
+```
+
+### 7.2 准备本地数据集目录（需自行放置）
+在仓库根目录下准备 `数据集/当前/`（或创建软链接指向本地数据盘）：
+```text
+数据集/当前/
+├── BUSI/{train,val,test}/{img,mask}/*.png
+├── DDTI/{train,val,test}/{img,mask}/*.png
+├── TN3K/{train,val,test}/{img,mask}/*.png
+└── BUSI-WHU/{train,val,test}/{images,masks,metadata.csv}
+```
+
+### 7.3 启动自检与单沙盒训练
+```bash
+# 1) 无需数据集即可做启动预检（验证模块构建、参数量与配置读取）
+python 基线/only_ConfMixSup/run.py --dataset BUSI --ratio 10 --dry-run
+python 基线/dispatch_bcp_pool_queue.py --dry-run
+
+# 2) 备齐 数据集/当前/ 后，直接运行单个创新沙盒（10k pre_train + 30k self_train + 自动测试）
+python 基线/only_ConfMixSup/run.py --dataset BUSI --ratio 10 --tag seedfix-r1
+
+# 3) 或启动 5 通道 + 分档验证集熔断自动调度器（按显存上限 20GB 调度 10 个第二批沙盒）
+python 基线/dispatch_bcp_pool_queue.py --num_channels 5 --budget 20000
+
+# 4) 运行原始对比基线（示例：原始 BCP / β-FFT / AD-MT / ABD / UNet-Sup）
+python runs/dual/run.py --method BCP --dataset BUSI --ratio 10 --tag seedfix-r1
+python runs/beta_fft/run.py --dataset BUSI --ratio 10
+```
+
+> **预训练权重说明**：全部 14 个 `基线/*/` 沙盒以及 `UNet_2d` 系列的对比方法（`BCP`、`β-FFT`、`AD-MT`、`ABD`、`ICT`、`MC-Net+`、`URPC`、`UA-MT`、`MeanTeacher`、`UNet-Sup`）**均从零初始化训练，无需任何外部预训练权重即可直接开跑**；仅使用 ResNet-50 骨干的 `对比/CSC-PA` 与 `对比/RA-BUSSeg` 需按其 `models/resnet.py` 第 19 行说明自行下载并放置 ImageNet 预训练权重 `resnet50_u2pl_style.pth`。

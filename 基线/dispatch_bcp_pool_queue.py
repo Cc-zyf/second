@@ -26,7 +26,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT = BASE_DIR.parent
-PY = "/home/zyf/anaconda3/envs/mamba/bin/python"
+PY = sys.executable
 STATUS_PATH = BASE_DIR / "bcp_pool_queue_status.json"
 LOCK_PATH = BASE_DIR / "dispatch_bcp_pool_queue.lock"
 VAL_BASE_PATH = BASE_DIR / "bcp_val_baseline.json"

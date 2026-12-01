@@ -1,0 +1,17 @@
+{
+  "method": "CSC-PA",
+  "dataset": "TN3K",
+  "source": "/home/zyf/Desktop/第二方向/数据集/当前/TN3K",
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/TN3K/seed1337",
+  "n_images": 3493,
+  "groups": {
+    "10pct/labeled": 230,
+    "10pct/unlabeled": 2073,
+    "20pct/labeled": 461,
+    "20pct/unlabeled": 1842,
+    "val": 576,
+    "test": 614
+  },
+  "list_format": "img/<name>",
+  "new_links": 6986
+}

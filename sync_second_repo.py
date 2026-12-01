@@ -29,7 +29,7 @@ MAX_TOTAL_MB = 80.0
 
 SKIP_DIR_NAMES = {
     ".git", "__pycache__", "log", "logs", "pre_train", "self_train",
-    "data", "dataset", "datasets", "images", "masks", "weights",
+    "images", "masks", "weights",
     "checkpoints", "vis", "preds", "predictions", "wandb", ".ipynb_checkpoints",
 }
 RESULT_DIR_NAMES = {"result", "results"}
@@ -132,12 +132,12 @@ def collect_allowlist():
     """Return list of (src_path, rel_dest_str) strictly filtered by allowlist."""
     items = []
 
-    # Top-level README, publisher, sync script
+    # Top-level README, manifest, requirements, publisher, sync script
     if (SRC_ROOT / "SECOND_REPO_README.md").is_file():
         items.append((SRC_ROOT / "SECOND_REPO_README.md", "README.md"))
-    for fn in ("publish_bcp_create.py", "sync_second_repo.py"):
+    for fn in ("requirements.txt", "SPLIT_MANIFEST.json", "publish_bcp_create.py", "sync_second_repo.py"):
         p = SRC_ROOT / fn
-        if p.is_file():
+        if p.is_file() and p.stat().st_size <= MAX_SINGLE_FILE_BYTES:
             items.append((p, fn))
 
     # Docs
@@ -169,6 +169,17 @@ def collect_allowlist():
             for fn in sorted(files):
                 fp = rp / fn
                 if fp.suffix.lower() in (".txt", ".json") and fp.stat().st_size <= MAX_SINGLE_FILE_BYTES and not is_backup_or_bad(fp):
+                    items.append((fp, str(fp.relative_to(SRC_ROOT)).replace("\\", "/")))
+
+    # runs/ comparison launchers & evaluation scripts (.py / .sh only)
+    runs_dir = SRC_ROOT / "runs"
+    if runs_dir.is_dir():
+        for root, dirs, files in os.walk(runs_dir):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIR_NAMES and not d.startswith(".git"))
+            rp = Path(root)
+            for fn in sorted(files):
+                fp = rp / fn
+                if fp.suffix.lower() in (".py", ".sh") and fp.stat().st_size <= MAX_OUTSIDE_RESULT_BYTES and not is_backup_or_bad(fp):
                     items.append((fp, str(fp.relative_to(SRC_ROOT)).replace("\\", "/")))
 
     # 基线 top-level files
