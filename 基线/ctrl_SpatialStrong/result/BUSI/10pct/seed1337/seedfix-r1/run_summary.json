@@ -1,0 +1,22 @@
+{
+  "method": "ctrl_SpatialStrong",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 51695.96,
+  "training_time_hours": 14.36,
+  "peak_vram_mb": 1514.3,
+  "params_inference_M": 1.8265,
+  "flops_inference_G": 5.8615,
+  "inference_ms_per_image": 1.903,
+  "profile_device": "cuda",
+  "best_checkpoint": "self_train/unet_best_model.pth",
+  "best_checkpoint_mb": 7.059,
+  "pruned_checkpoints_count": 30,
+  "val_dice": 0.772606,
+  "test_dice": 0.6509629276967662,
+  "test_iou": 0.5703203467082769,
+  "test_hd95_raw_px": 138.7717546273945,
+  "mechanism_stats": null,
+  "completed_at": "2026-12-01T21:34:13.755239+00:00"
+}
