@@ -1,5 +1,6 @@
 # 变更日志 (`CHANGELOG.md`)
 
+- **2026-12-02 05:36:23 +0800** | auto-sync: update 2 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/ctrl_SpatialStrong/result/BUSI/20pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-02 05:34:19 +0800** | auto-sync: update 4 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/ctrl_SpatialStrong/result/BUSI/10pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/ctrl_SpatialStrong/result/BUSI/10pct/seed1337/seedfix-r1/test_metrics.json, \345\237\272\347\272\277/only_ConfMixSup/result/BUSI/20pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-02 05:32:14 +0800** | auto-sync: update 3 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/only_ConfMixSup/result/BUSI/10pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_ConfMixSup/result/BUSI/10pct/seed1337/seedfix-r1/test_metrics.json`)
 - **2026-12-01 16:49:01 +0800** | Make repo standalone-runnable: add SPLIT_MANIFEST.json, requirements.txt, runs/ launchers, missing dataset .py modules, portable PY=sys.executable, and exact split counts in README (`README.md, SPLIT_MANIFEST.json, requirements.txt, runs/admt/run.py, runs/beta_fft/run.py, runs/cps/run.py, runs/cscpa/run.py, runs/dcdt/run.py 等 128 项`)
