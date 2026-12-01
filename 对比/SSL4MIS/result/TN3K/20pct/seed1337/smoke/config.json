@@ -1,0 +1,68 @@
+{
+  "method": "URPC",
+  "paper": "MedIA 2022",
+  "dataset": "TN3K",
+  "ratio": "20%",
+  "n_labeled": 461,
+  "n_unlabeled": 1842,
+  "iterations": 30000,
+  "batch": 24,
+  "labeled_bs": 12,
+  "input": [
+    256,
+    256
+  ],
+  "optimizer": "SGD",
+  "lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "lr_schedule": "poly(power=0.9)",
+  "consistency": 0.1,
+  "consistency_rampup": 200.0,
+  "architecture": "UNet_URPC (four pyramid outputs)",
+  "seed": 1337,
+  "split_dir": "/home/zyf/桌面/code/新方向——半监督/semi_supervised_splits/TN3K/seed1337",
+  "selection": "best validation Dice; test never selects",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/runs/urpc/run.py",
+        "sha256": "3519f78471d8e7742be3f041fa1219f43db220e6eecf728ad855480955408b24"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/SSL4MIS/code/train_uncertainty_rectified_pyramid_consistency_2D.py",
+        "sha256": "7ea96c876ec769ccbba5a2632317553669d5428385faacc2f4a3d52af44ef7c1"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/SSL4MIS/code/networks/unet.py",
+        "sha256": "f246751d12acaec4cb7a6a066e8341cac6e300f78459d20798a8051621ab3174"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/common.py",
+        "sha256": "1f10f9d965b2d68c7f6e5b4d3dc109e703c7e2f06e361188b4f8f53e542feaae"
+      }
+    ],
+    "combined_sha256": "7633b058b081beb8e787bd951456108e7d50c91a73d94abbc9121a052be80069"
+  },
+  "outer_split_manifest_sha256": "6584bd7e6d13994f19a1843cee3b914362c6fda0561026e72d1fd619b4ba8277",
+  "subset_split_info_sha256": "95201ce5131b6dda67d10f8d02cf7fe5c5a5e9c5ad1651b6f9550e84a48a98e0"
+}

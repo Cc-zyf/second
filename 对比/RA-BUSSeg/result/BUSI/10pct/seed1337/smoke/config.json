@@ -1,0 +1,60 @@
+{
+  "method": "RA-BUSSeg",
+  "paper": "ICCV 2025",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "n_total": 517,
+  "batch": 2,
+  "epochs": 2,
+  "sup_only_epoch": 1,
+  "lr": 0.003,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "lr_scheduler": {
+    "mode": "poly",
+    "kwargs": {
+      "power": 0.9
+    }
+  },
+  "input": [
+    512,
+    512
+  ],
+  "ema_decay": 0.99,
+  "pseudo_conf_thresh": 0.95,
+  "loss_weights": {
+    "Ls": 1.0,
+    "Lu": 1.0,
+    "L_ARP": 1.0,
+    "L_CRA": 1.0
+  },
+  "arch": "DeepLabV3+ (ResNet-50) + ARP + CRA",
+  "seed": 1337,
+  "split_dir": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi_supervised_splits/BUSI/seed1337",
+  "notes": [
+    "\u5b98\u65b9\u4ed3\u5e93\u672a\u53d1\u5e03 train.py\uff0c\u8bad\u7ec3\u5faa\u73af\u6309\u8bba\u6587 Eq.(10) \u4e0e\u4e0a\u6e38\u6a21\u5757\u63a5\u53e3\u91cd\u5efa",
+    "\u8f93\u5165 256 \u800c\u975e\u8bba\u6587 512\uff1a\u4e0e MeanTeacher/BCP/ABD \u7684 256 \u5bf9\u9f50",
+    "TN3K \u7528 60 epochs \u800c\u975e 200\uff1a\u4e0e\u5176\u4ed6\u65b9\u6cd5 3 \u4e07\u6b21\u8fed\u4ee3\u9884\u7b97\u540c\u91cf\u7ea7",
+    "\u8bba\u6587\u4e3a BUSI/UDIAT \u4e94\u6298\u4ea4\u53c9\u9a8c\u8bc1\uff1b\u6b64\u5904\u7528\u672c\u9879\u76ee seed1337 \u56fa\u5b9a\u5212\u5206\uff0c\u5e76\u989d\u5916\u5728 DDTI/TN3K \u4e0a\u8bc4\u6d4b",
+    "\u9a8c\u8bc1\u96c6\u53e3\u5f84\u4e3a\u9010\u56fe Dice\uff08\u539f\u56fe\u5206\u8fa8\u7387\uff09\uff0c\u4e0e semi/common.dice_iou_hd95 \u4e00\u81f4"
+  ],
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/runs/rabusseg/run.py",
+        "sha256": "9dee0b52a9c8b506b712a2bd16c845d3e016129bd04090eb9a50850412c75b13"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/RA-BUSSeg/rabusseg/models/decoder.py",
+        "sha256": "07382d6c40e04d29081ea2936c7b9a0dde3e70e5b31342e2818340168b50a037"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/RA-BUSSeg/rabusseg/utils/loss_helper.py",
+        "sha256": "96d37044dffb563870101ce7ed1833f73b5fb56518664a8ed6679559446a8161"
+      }
+    ],
+    "combined_sha256": "e8c4056925695d9411341b5820b4d3782c22cc30c2cf4f3b07851425042bac53"
+  },
+  "subset_split_info_sha256": "754add2f669c275a6c4c756cef3c1ac7e33f10a28a5f81cd1703e9699de0c429"
+}

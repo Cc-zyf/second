@@ -1,0 +1,10 @@
+{
+  "method": "BCP",
+  "dataset": "DDTI",
+  "ratio": "10%",
+  "test_dice": 0.6286986750751892,
+  "test_iou": 0.5135904293366704,
+  "test_hd95_raw_px": 71.67885620149204,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model.pth"
+}

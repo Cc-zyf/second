@@ -1,0 +1,24 @@
+# Hard block weights, datasets, logs, caches, and oversized artifacts
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.tar
+*.tar.gz
+*.zip
+events.out.tfevents*
+*.log
+*.out
+*.bak*
+*.lock
+__pycache__/
+*.py[cod]
+数据集/
+weights/
+second-repo/

@@ -1,0 +1,10 @@
+{
+  "method": "BCP",
+  "dataset": "TN3K",
+  "ratio": "20%",
+  "test_dice": 0.7769295208731664,
+  "test_iou": 0.6829124007701699,
+  "test_hd95_raw_px": 77.03730332473496,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model.pth"
+}

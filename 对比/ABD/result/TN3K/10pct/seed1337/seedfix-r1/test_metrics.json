@@ -1,0 +1,10 @@
+{
+  "method": "ABD",
+  "dataset": "TN3K",
+  "ratio": "10%",
+  "test_dice": 0.7549990208585026,
+  "test_iou": 0.6579926188269843,
+  "test_hd95_raw_px": 73.85112038633929,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model1.pth"
+}

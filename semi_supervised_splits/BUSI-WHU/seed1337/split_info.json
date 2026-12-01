@@ -1,0 +1,28 @@
+{
+  "dataset": "BUSI-WHU",
+  "seed": 1337,
+  "generation_time": "2026-11-04T13:25:59.976177+00:00",
+  "source_root": "/home/zyf/Desktop/第二方向/数据集/当前/BUSI-WHU",
+  "manifest_format": "filename_only",
+  "outer_split": "EMGANet official predefined split (no project random seed)",
+  "sampling_method": "stratified by benign/malignant; independent random.Random(1337).shuffle per class; labeled_10 selected as stratified prefix of labeled_20",
+  "rounding_method": "floor(n * ratio + 0.5) per class",
+  "train_count": 647,
+  "val_count": 139,
+  "test_count": 141,
+  "labeled_10_count": 65,
+  "unlabeled_10_count": 582,
+  "labeled_20_count": 129,
+  "unlabeled_20_count": 518,
+  "labeled_10_is_subset_of_labeled_20": true,
+  "validation_passed": true,
+  "manifest_sha256": {
+    "train_all.txt": "1cf4d1574f1268337c2c0c906716bd1ee816eda07a1e73d8a44230d2a874840b",
+    "labeled_10.txt": "717317519282fe1d36f880ab0b2cc58a812e3a464e26bdb7f5ca75d430cdf9c8",
+    "unlabeled_10.txt": "3b1c7fb9248d8db9b82776d15594aa38a2d0a0bbf587a5260ae9dae5ea3482e4",
+    "labeled_20.txt": "1d6887cd93620bae780b8f201fd9d3ea04bc8d028fb56df93f061741003f8c80",
+    "unlabeled_20.txt": "8fa4a8d76168f3451aa816a559eba175d3765022c7caa4026d85bcf9c803ba5e",
+    "val.txt": "2fc26923d44d95aeedd1e5c7c8f20b6c07ece4f89259dcfb349eb02f60935091",
+    "test.txt": "902d27a0133f1c93a456b53697fb5e216a3ba1bbee482762de1b37e704424295"
+  }
+}

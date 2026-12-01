@@ -1,0 +1,44 @@
+{
+  "diagnostic": "only_CFAF pre_train with aux_weight=0.0",
+  "dataset": "DDTI",
+  "ratio": "20%",
+  "aux_weight": 0.0,
+  "pre_iters": 10000,
+  "seed": 1337,
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_CFAF/diag_pretrain_aux0.py",
+        "sha256": "2a11ea1f299ec9bde38c9aacfb6cd05358f2f95c1038cbf7dfc81730dd526f7c"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_CFAF/code/ACDC_BCP_train.py",
+        "sha256": "35c19abb935a2350db928abfd21178061a591f13c83ba757ad64dbfc72975150"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_CFAF/code/networks/modules_cfaf.py",
+        "sha256": "3bf17b95343e6ee6521cd991fcf69181c2f89a28bcff07d6806ffc433425b9b7"
+      }
+    ],
+    "combined_sha256": "44b7fb7554e5930b76681753b7eba36b29237d5b573b9c382c80299490bdb87c"
+  }
+}

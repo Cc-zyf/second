@@ -1,0 +1,10 @@
+{
+  "method": "MeanTeacher",
+  "dataset": "BUSI",
+  "ratio": "20%",
+  "test_dice": 0.5934060286479386,
+  "test_iou": 0.5094297635889378,
+  "test_hd95_raw_px": 178.21694770351877,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model.pth"
+}

@@ -1,0 +1,10 @@
+{
+  "method": "RA-BUSSeg",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "test_dice": 0.6151343385721004,
+  "test_iou": 0.5058124139321031,
+  "test_hd95_raw_px": 124.54571280829347,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "ckpt_best.pth"
+}

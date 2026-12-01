@@ -1,0 +1,10 @@
+{
+  "method": "BCP",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "test_dice": 0.6035945301979714,
+  "test_iou": 0.5283282940835349,
+  "test_hd95_raw_px": 199.64638113744175,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model.pth"
+}

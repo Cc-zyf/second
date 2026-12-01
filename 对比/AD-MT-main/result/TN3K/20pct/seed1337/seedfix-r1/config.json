@@ -1,0 +1,74 @@
+{
+  "method": "AD-MT",
+  "paper": "ECCV 2024",
+  "dataset": "TN3K",
+  "ratio": "20%",
+  "n_labeled": 461,
+  "n_unlabeled": 1842,
+  "iterations": 30000,
+  "batch": 24,
+  "labeled_bs": 12,
+  "input": [
+    256,
+    256
+  ],
+  "optimizer": "SGD",
+  "lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "lr_schedule": "poly(power=0.9)",
+  "architecture": "UNet + 2 momentum teachers (RPA + CCM)",
+  "seed": 1337,
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/TN3K/seed1337",
+  "selection": "best validation Dice; test never selects",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/Desktop/第二方向/runs/admt/run.py",
+        "sha256": "aeca66895c6380d555ab9d9439cc85ff0e340c66e92c5571907398d88b26adab"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/对比/AD-MT-main/code/train_post_2d_aut.py",
+        "sha256": "7dc45269bcadcc39869f7f01c3400adfea59c8d66fe85affe770a8a111214884"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/对比/AD-MT-main/code/train_utils.py",
+        "sha256": "fa70680e08b47c9ba7d3bad598d21ab8ffaf0e8fbdd3d01013d554e27d4edf80"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/对比/AD-MT-main/code/networks/unet.py",
+        "sha256": "2d944d06d9818119df0c258625c69813e571caa06668cb4de7fbcb53c0cd7f72"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/对比/AD-MT-main/code/networks/net_factory.py",
+        "sha256": "2bcfe1258f1ad902aac05518959d174a8aa4c0895cbdebd06511db64d8b9cdea"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      }
+    ],
+    "combined_sha256": "84b60e1d761831e53e8f3e26b544ae5d985c994e5c85fc24d30489e151d41370"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "3bc7e87c344151aad0858e9655646f827f6b8d892e3244fbe10eca24f45a02fe"
+}

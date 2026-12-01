@@ -1,0 +1,10 @@
+{
+  "method": "ABD",
+  "dataset": "BUSI",
+  "ratio": "20%",
+  "test_dice": 0.7167949755565642,
+  "test_iou": 0.6422394974124352,
+  "test_hd95_raw_px": 109.82927465659098,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model1.pth"
+}

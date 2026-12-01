@@ -1,0 +1,27 @@
+{
+  "dataset": "BUSI",
+  "seed": 1337,
+  "generation_time": "2026-10-27T14:57:12.780962+00:00",
+  "source_root": "/home/zyf/Desktop/第二方向/数据集/当前/BUSI",
+  "manifest_format": "filename_only",
+  "sampling_method": "sort filenames, shuffle once with independent random.Random(1337), select prefixes",
+  "rounding_method": "floor(n * ratio + 0.5)",
+  "train_count": 517,
+  "val_count": 64,
+  "test_count": 66,
+  "labeled_10_count": 52,
+  "unlabeled_10_count": 465,
+  "labeled_20_count": 103,
+  "unlabeled_20_count": 414,
+  "labeled_10_is_subset_of_labeled_20": true,
+  "validation_passed": true,
+  "manifest_sha256": {
+    "train_all.txt": "aba387f49405fb98ec9ddc66ec57a3e17a85acd5fa2dc832329f408c13a2bc55",
+    "labeled_10.txt": "7254bb42f8c649c4f03165918b46289642cb16ac3c5044bd8732bd36e25df6fa",
+    "unlabeled_10.txt": "3d8926c360711a98b2d52ee24bcb28a7782c83a3f65a0ec2bb539e8ab84bfe26",
+    "labeled_20.txt": "e22dd05caf4dfe86064e0edc5c4fb9348a67a2e027679d6eb7f462ef3eb80d2d",
+    "unlabeled_20.txt": "d1346447510559f306d93ce48e0862211df836866b8909aabd319f5073c28483",
+    "val.txt": "a722fa5fefe1a4c4c17edd2baecbcf64c80eeef5167ae4f5a9f2726f45aec871",
+    "test.txt": "83bdbb60ed9f6b3aee19df546a43de249ff64300a03ece580b5b81e318ab1075"
+  }
+}

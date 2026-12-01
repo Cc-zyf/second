@@ -1,0 +1,27 @@
+{
+  "dataset": "DDTI",
+  "seed": 1337,
+  "generation_time": "2026-10-27T14:57:12.797579+00:00",
+  "source_root": "/home/zyf/Desktop/第二方向/数据集/当前/DDTI",
+  "manifest_format": "filename_only",
+  "sampling_method": "sort filenames, shuffle once with independent random.Random(1337), select prefixes",
+  "rounding_method": "floor(n * ratio + 0.5)",
+  "train_count": 509,
+  "val_count": 63,
+  "test_count": 65,
+  "labeled_10_count": 51,
+  "unlabeled_10_count": 458,
+  "labeled_20_count": 102,
+  "unlabeled_20_count": 407,
+  "labeled_10_is_subset_of_labeled_20": true,
+  "validation_passed": true,
+  "manifest_sha256": {
+    "train_all.txt": "217dbc893764860ea6e0906d389f83a3e4904fcecf9cc3f19179227aef6c4020",
+    "labeled_10.txt": "9ea9ba6596e0b3629ccd300ad8e73777c4dbda48b10ebd828740ac2dea8ca334",
+    "unlabeled_10.txt": "b8820cdce335033258c173884ed406f866f360707a8a5f9a032ec5227166f4d7",
+    "labeled_20.txt": "afb8675c1932d4aad1ce1acab0b1b72d1df03221b94d6c9f846235dfcb6ed488",
+    "unlabeled_20.txt": "c4ae39b6b4507c6b107d663789f1ff8e5664404f7123bebaaf09c35a09df7831",
+    "val.txt": "efa1ad79c79bd80e0a4378143f64e8046928e70d2b69cb3a8624da3bb643d059",
+    "test.txt": "c2ff3f997a926e56cac32802509cfb638e2238215973afd7a979756d8120bc24"
+  }
+}

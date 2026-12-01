@@ -1,0 +1,7 @@
+{
+  "test_dice": 0.6985683065996721,
+  "test_iou": 0.5760651532641858,
+  "test_hd95_raw_px": 50.925707950222495,
+  "checkpoint_step": 4400,
+  "selection_rule": "checkpoint selected only by validation Dice; EMA teacher evaluated"
+}

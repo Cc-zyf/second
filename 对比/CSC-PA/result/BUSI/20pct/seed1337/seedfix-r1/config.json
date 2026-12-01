@@ -1,0 +1,80 @@
+{
+  "method": "CSC-PA",
+  "paper": "CVPR 2025",
+  "dataset": "BUSI",
+  "ratio": "20%",
+  "n_labeled": 103,
+  "n_total": 517,
+  "batch": 2,
+  "epochs": 200,
+  "sup_only_epoch": 10,
+  "lr": 0.003,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "lr_scheduler": {
+    "mode": "poly",
+    "kwargs": {
+      "power": 0.9
+    }
+  },
+  "drop_percent": 80,
+  "threshold": 0.95,
+  "use_cutmix": true,
+  "input": [
+    513,
+    513
+  ],
+  "arch": "DeepLabV3+ (ResNet-50) + prototype attention",
+  "seed": 1337,
+  "split_dir": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi_supervised_splits/BUSI/seed1337",
+  "data_root": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/CSC-PA/data/adapted/BUSI",
+  "notes": [
+    "\u8f93\u5165\u4fdd\u6301\u8bba\u6587\u539f\u5c3a\u5bf8 513\uff08\u8bba\u6587\u539f\u6587: cropping input images to 513\u00d7513\uff09\uff1btrain.py \u4e2d\u4e0e 513 \u7ed1\u5b9a\u7684\u51e0\u4f55\u5e38\u91cf\uff08label \u964d\u91c7\u6837 129\u3001cutmix cube 57\uff09\u7531 CSC_PA_PATCH=513 \u53c2\u6570\u5316\uff0c\u884c\u4e3a\u4e0e\u4e0a\u6e38\u5b9e\u73b0\u5b8c\u5168\u4e00\u81f4",
+    "batch 2 \u800c\u975e\u8bba\u6587 8\uff1a\u8bba\u6587 batch8 \u4e3a 8\u00d72gpus \u591a\u5361\uff1b\u5355\u5361 24GB \u5728 513 \u4e0bbatch4 \u7ea6 17.6GB\u3001batch6 OOM\uff0c\u6545\u53d6 batch2\uff08smoke \u5df2\u9a8c\u8bc1\u53ef\u8dd1\u901a\uff09",
+    "\u5b66\u4e60\u7387\u4fdd\u6301\u8bba\u6587 0.003\uff08\u672a\u6309 batch \u7ebf\u6027\u7f29\u653e\uff09\uff0c\u4ee5\u4fbf\u4e0e\u8bba\u6587\u6570\u503c\u76f4\u63a5\u5bf9\u7167",
+    "TN3K \u7528 60 epochs \u800c\u975e 200\uff1a\u8bad\u7ec3\u96c6 2303 \u5f20\uff0c200 epochs \u7ea6 10 \u4e07\u6b21\u8fed\u4ee3\uff0c\u8fdc\u8d85\u5176\u4f59\u65b9\u6cd5 3 \u4e07\u6b21\u7684\u9884\u7b97\uff1b60 epochs \u540e\u603b\u8fed\u4ee3\u7ea6 3.1 \u4e07",
+    "\u8bba\u6587\u4e3a BUSI/UDIAT \u4e94\u6298\u4ea4\u53c9\u9a8c\u8bc1\uff1b\u6b64\u5904\u7528\u672c\u9879\u76ee seed1337 \u56fa\u5b9a\u5212\u5206\uff0c\u5e76\u4ee5 DDTI/TN3K \u4f5c\u4e3a\u989d\u5916\u6cdb\u5316\u6d4b\u8bd5",
+    "\u5b98\u65b9 data/ \u4e0b data_list \u4e3a\u7a7a\u6587\u4ef6\uff0c\u6539\u7528 tools/prepare_external_splits.py \u751f\u6210\u7684\u9002\u914d\u5c42",
+    "\u9a8c\u8bc1\u96c6\u53e3\u5f84\u6539\u4e3a\u9010\u56fe Dice\uff08\u539f\u56fe\u5206\u8fa8\u7387\uff09\uff0c\u4e0e semi/common.dice_iou_hd95 \u4e00\u81f4",
+    "train.py \u7684 all_idx \u7531 int(h*w/cube^2) \u6539\u4e3a (h//cube)*(w//cube)\uff0c\u4fee\u6b63 cube \u4e0d\u6574\u9664\u8fb9\u957f\u65f6\u7684\u8d8a\u754c\uff08513/57 \u6574\u9664\u65f6\u4e24\u8005\u7b49\u4ef7\uff09",
+    "augs_TIBA.img_aug_hue \u91cd\u5199\u4ee5\u517c\u5bb9 NumPy 2.x \u7684 uint8 \u6ea2\u51fa\u68c0\u67e5"
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/runs/cscpa/run.py",
+        "sha256": "189bedac01430ea2f9987287c2cd7ed8879c99f51269fe83c9b14552b5879ae0"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/CSC-PA/train.py",
+        "sha256": "f0451520adf98b732a9e127d8e4fb806a84084070be847838440be782372eade"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi/common.py",
+        "sha256": "1f10f9d965b2d68c7f6e5b4d3dc109e703c7e2f06e361188b4f8f53e542feaae"
+      }
+    ],
+    "combined_sha256": "b7be585ea78f31927f3bd2d67c2052439aa4f1b09edbb70c81ac465d7f1bcf55"
+  },
+  "artificial_cfg_sha256": "e8e6a37a13a3ccfaf679d7371800d0c93f7c3b053c55c8aa55fefab13c1442e4",
+  "subset_split_info_sha256": "754add2f669c275a6c4c756cef3c1ac7e33f10a28a5f81cd1703e9699de0c429"
+}

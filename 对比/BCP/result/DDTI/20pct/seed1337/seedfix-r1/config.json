@@ -1,0 +1,61 @@
+{
+  "method": "BCP",
+  "dataset": "DDTI",
+  "ratio": "20%",
+  "n_labeled": 102,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi_supervised_splits/DDTI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "arch": "2\u00d7UNet_2d (BCP_net, 1ch)",
+  "abd_consistency_ramp": false,
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/runs/dual/run.py",
+        "sha256": "8401481b24cb915cc6710f6cd634129fd1f83a192d5d5bc8201ad2280e46ff7a"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/BCP/code/ACDC_BCP_train.py",
+        "sha256": "867dccbfd56e51d8bc4d00b7a3f5a508b52e59661dccf9c9525352839bea173e"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi/common.py",
+        "sha256": "1f10f9d965b2d68c7f6e5b4d3dc109e703c7e2f06e361188b4f8f53e542feaae"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "b7450b63749a8c19623210898ccf9bce427543e87bc70810772a112287a578c3"
+  },
+  "outer_split_manifest_sha256": "6584bd7e6d13994f19a1843cee3b914362c6fda0561026e72d1fd619b4ba8277",
+  "subset_split_info_sha256": "e3ccd7afb673551266acd7169abc88fe6ec5a7a1f2b39777d86285b4c0909915"
+}

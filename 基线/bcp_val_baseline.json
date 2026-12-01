@@ -1,0 +1,42 @@
+{
+  "BUSI": {
+    "10": {
+      "val_dice_pct": 72.02,
+      "n_val": 64
+    },
+    "20": {
+      "val_dice_pct": 76.97,
+      "n_val": 64
+    }
+  },
+  "DDTI": {
+    "10": {
+      "val_dice_pct": 66.09,
+      "n_val": 63
+    },
+    "20": {
+      "val_dice_pct": 71.26,
+      "n_val": 63
+    }
+  },
+  "TN3K": {
+    "10": {
+      "val_dice_pct": 71.89,
+      "n_val": 576
+    },
+    "20": {
+      "val_dice_pct": 75.57,
+      "n_val": 576
+    }
+  },
+  "BUSI-WHU": {
+    "10": {
+      "val_dice_pct": 84.78,
+      "n_val": 139
+    },
+    "20": {
+      "val_dice_pct": 85.29,
+      "n_val": 139
+    }
+  }
+}

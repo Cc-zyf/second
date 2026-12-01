@@ -1,0 +1,10 @@
+{
+  "method": "ABD",
+  "dataset": "DDTI",
+  "ratio": "10%",
+  "test_dice": 0.654018503362976,
+  "test_iou": 0.5356042149615413,
+  "test_hd95_raw_px": 84.31943823550958,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model1.pth"
+}

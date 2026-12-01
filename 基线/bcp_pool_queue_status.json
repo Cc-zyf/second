@@ -1,0 +1,101 @@
+{
+  "mode": "pool_val_circuit_breaker",
+  "gate_metric": "val_dice_only_no_test_leakage",
+  "budget_mb": 20000,
+  "drop_threshold_pct": 1.0,
+  "drop_thresholds_pct": {
+    "BUSI": 1.5,
+    "DDTI": 1.5,
+    "TN3K": 1.0,
+    "BUSI-WHU": 1.0
+  },
+  "drop_threshold_rule": "BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%",
+  "channels": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tag": "seedfix-r1",
+  "candidate_pool": [
+    "only_ConfMixSup",
+    "ctrl_SpatialStrong",
+    "only_WSP_Dual",
+    "only_HIP_BCP",
+    "only_UMS_BCP",
+    "only_DACR_Head",
+    "only_FeatDrop",
+    "only_WFD_Skip",
+    "only_DualStrong",
+    "only_DC_UNet"
+  ],
+  "total_jobs": 80,
+  "completed": [],
+  "skipped": [],
+  "failed": [],
+  "needs_review": [],
+  "cancelled_by_threshold": [],
+  "eliminated_methods": {},
+  "passed_methods": {},
+  "incomplete_methods": {},
+  "running": [
+    {
+      "channel": 1,
+      "method": "only_ConfMixSup",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "pid": 2990022,
+      "est_mb": 3000,
+      "peak_vram_mb": 1904.0,
+      "elapsed_min": 86.1,
+      "attached": true
+    },
+    {
+      "channel": 2,
+      "method": "ctrl_SpatialStrong",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "pid": 2990378,
+      "est_mb": 3000,
+      "peak_vram_mb": 1896.0,
+      "elapsed_min": 85.4,
+      "attached": true
+    },
+    {
+      "channel": 3,
+      "method": "only_WSP_Dual",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "pid": 2990683,
+      "est_mb": 3100,
+      "peak_vram_mb": 1896.0,
+      "elapsed_min": 84.6,
+      "attached": true
+    },
+    {
+      "channel": 4,
+      "method": "only_HIP_BCP",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "pid": 3002463,
+      "est_mb": 3000,
+      "peak_vram_mb": 1248.0,
+      "elapsed_min": 50.3,
+      "attached": false
+    },
+    {
+      "channel": 5,
+      "method": "only_UMS_BCP",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "pid": 3002816,
+      "est_mb": 3000,
+      "peak_vram_mb": 1248.0,
+      "elapsed_min": 49.5,
+      "attached": false
+    }
+  ],
+  "pending_count": 75,
+  "updated_at": "2026-12-01T08:37:58.871850+00:00"
+}

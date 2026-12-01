@@ -1,0 +1,10 @@
+{
+  "method": "CSC-PA",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "test_dice": 0.6517382860746129,
+  "test_iou": 0.5746236562144684,
+  "test_hd95_raw_px": 149.29320019114837,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "ckpt_best.pth"
+}

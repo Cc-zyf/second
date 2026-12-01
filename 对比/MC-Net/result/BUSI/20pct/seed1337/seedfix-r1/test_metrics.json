@@ -1,0 +1,7 @@
+{
+  "checkpoint_iteration": 17600,
+  "test_dice": 0.601205107904382,
+  "test_iou": 0.5282979098660279,
+  "test_hd95_raw_px": 168.46153017304755,
+  "selection_rule": "checkpoint selected only by validation Dice"
+}

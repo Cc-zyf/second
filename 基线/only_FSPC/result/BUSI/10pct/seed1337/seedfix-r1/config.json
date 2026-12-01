@@ -1,0 +1,70 @@
+{
+  "method": "only_FSPC",
+  "innovation": "BCP + Innovation 3: Foreground-Surrounding-Background Tripartite Prototype Calibration (FSPC)",
+  "base": "BCP (CVPR 2023)",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "val_interval": 200,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/BUSI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_FSPC/run.py",
+        "sha256": "cfcf9d7b25b8e7c8157c2ed10ecb5b7a6a123a6e4d8e563d7a590ef0692533de"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_FSPC/code/ACDC_BCP_train.py",
+        "sha256": "89740f4da7f3153a69f09387af033cfcce68c6d2a5e9cd0c501b8150d18ccdda"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_FSPC/code/networks/unet.py",
+        "sha256": "93bc3ad2a75c9e9b592f8a95d3075c93f045addd14dfb50616b89a5dc59f28df"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/only_FSPC/code/networks/modules_fspc.py",
+        "sha256": "1b07e22a699cdac11f272466a43ccc214601f52192ea0bb67685e5f6a4ba1530"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "de2c713c410ce83fba0701a2f7278c63bee546e557013d9ff54b8e5c8b88bcea"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "af5129af453bfdf3f9b399d984bedf765acbbd02633a1aa0db3f0c4eb637d85b"
+}

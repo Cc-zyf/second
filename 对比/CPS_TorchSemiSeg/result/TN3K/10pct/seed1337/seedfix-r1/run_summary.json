@@ -1,0 +1,21 @@
+{
+  "method": "CPS",
+  "dataset": "TN3K",
+  "ratio": "10%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 12526.37,
+  "training_time_hours": 3.4795,
+  "peak_vram_mb": 7616.0,
+  "params_inference_M": 40.4711,
+  "flops_inference_G": 38.0792,
+  "inference_ms_per_image": 3.094,
+  "profile_device": "cuda",
+  "best_checkpoint": "best.pth",
+  "best_checkpoint_mb": 309.462,
+  "pruned_checkpoints_count": 1,
+  "val_dice": 0.641618244965373,
+  "test_dice": 0.630241791854877,
+  "test_iou": 0.5260302486823561,
+  "test_hd95_raw_px": 114.90423423950394,
+  "completed_at": "2026-11-27T17:16:22.638663+00:00"
+}

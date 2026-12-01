@@ -1,0 +1,77 @@
+{
+  "method": "ICT-seg",
+  "upstream_method": "Interpolation Consistency Training",
+  "adaptation_note": "upstream is classification-only; adapted to medical seg following CV-SSL-MIS ICT (ema 0.99, consistency 0.1, rampup 200), UNet/budget match project MeanTeacher baseline",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "n_unlabeled": 465,
+  "iterations": 30000,
+  "batch": 24,
+  "labeled_bs": 12,
+  "input": [
+    256,
+    256
+  ],
+  "architecture": "UNet student + EMA UNet teacher (1 channel, 2 classes)",
+  "optimizer": "SGD",
+  "lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "lr_schedule": "poly(power=0.9)",
+  "ema_decay": 0.99,
+  "mixup_supervised_alpha": 1.0,
+  "mixup_unlabeled_alpha": 1.0,
+  "consistency_type": "mean pixelwise MSE on softmax probabilities",
+  "consistency_max": 0.1,
+  "consistency_rampup": 200.0,
+  "selection": "best validation Dice from EMA teacher; test never selects",
+  "seed": 1337,
+  "split_dir": "/home/zyf/桌面/code/新方向——半监督/semi_supervised_splits/BUSI/seed1337",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/runs/ict/run.py",
+        "sha256": "e7646390927ef901368c0701ca435c2366819bd9e57667f15dd374ebd4eee2c2"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/manifest_seg.py",
+        "sha256": "7a6c0f595d6788dacb0bd5b50b8a24f79c96562a896746f274e32560428b2264"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/ICT/main.py",
+        "sha256": "db94daee5420d18462a2151aaf14109aeeb57d4a2e2e4f94a54e6c05d0d07111"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/MeanTeacher_SSL4MIS/code/networks/unet.py",
+        "sha256": "2d944d06d9818119df0c258625c69813e571caa06668cb4de7fbcb53c0cd7f72"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      }
+    ],
+    "combined_sha256": "bb1aa86d441dd56e53ad75b57a92e126ac1be9e83071459e73f25170d27227e3"
+  },
+  "outer_split_manifest_sha256": "51b768073f2ff0b632ba57b53f0700a117a1b026de22c67cb4f92381c1891aa3",
+  "subset_split_info_sha256": "754add2f669c275a6c4c756cef3c1ac7e33f10a28a5f81cd1703e9699de0c429"
+}

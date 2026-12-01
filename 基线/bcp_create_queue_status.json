@@ -1,0 +1,144 @@
+{
+  "budget_mb": 20000,
+  "channels": [
+    1,
+    2,
+    3
+  ],
+  "tag": "seedfix-r1",
+  "total_jobs": 24,
+  "completed": [
+    {
+      "channel": 2,
+      "method": "only_CFAF",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "elapsed_sec": 16089.8,
+      "peak_vram_mb": 2918.0
+    },
+    {
+      "channel": 3,
+      "method": "only_FSPC",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "elapsed_sec": 16135.2,
+      "peak_vram_mb": 2854.0
+    },
+    {
+      "channel": 1,
+      "method": "only_MLSD",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "elapsed_sec": 16665.2,
+      "peak_vram_mb": 3864.0
+    },
+    {
+      "channel": 2,
+      "method": "only_CFAF",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "elapsed_sec": 15997.4,
+      "peak_vram_mb": 2912.0
+    },
+    {
+      "channel": 3,
+      "method": "only_FSPC",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "elapsed_sec": 15997.4,
+      "peak_vram_mb": 2838.0
+    },
+    {
+      "channel": 1,
+      "method": "only_MLSD",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "elapsed_sec": 16906.6,
+      "peak_vram_mb": 3864.0
+    },
+    {
+      "channel": 2,
+      "method": "only_CFAF",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "elapsed_sec": 13852.4,
+      "peak_vram_mb": 2912.0
+    },
+    {
+      "channel": 3,
+      "method": "only_FSPC",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "elapsed_sec": 13897.7,
+      "peak_vram_mb": 2838.0
+    },
+    {
+      "channel": 1,
+      "method": "only_MLSD",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "elapsed_sec": 15397.4,
+      "peak_vram_mb": 3844.0
+    },
+    {
+      "channel": 2,
+      "method": "only_CFAF",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 13852.0,
+      "peak_vram_mb": 2912.0
+    },
+    {
+      "channel": 3,
+      "method": "only_FSPC",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 13882.4,
+      "peak_vram_mb": 2850.0
+    },
+    {
+      "channel": 1,
+      "method": "only_MLSD",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 16082.1,
+      "peak_vram_mb": 3864.0
+    }
+  ],
+  "skipped": [],
+  "failed": [],
+  "running": [
+    {
+      "channel": 1,
+      "method": "only_MLSD",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "pid": 2900006,
+      "est_mb": 4500,
+      "peak_vram_mb": 3864.0,
+      "elapsed_min": 276.1
+    },
+    {
+      "channel": 2,
+      "method": "only_CFAF",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "pid": 2873736,
+      "est_mb": 3800,
+      "peak_vram_mb": 2918.0,
+      "elapsed_min": 363.0
+    },
+    {
+      "channel": 3,
+      "method": "only_FSPC",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "pid": 2874654,
+      "est_mb": 3800,
+      "peak_vram_mb": 2838.0,
+      "elapsed_min": 360.2
+    }
+  ],
+  "pending_count": 9,
+  "updated_at": "2026-12-01T07:03:23.698886+00:00"
+}

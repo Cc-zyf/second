@@ -1,0 +1,59 @@
+{
+  "method": "MeanTeacher",
+  "dataset": "DDTI",
+  "ratio": "10%",
+  "n_labeled": 51,
+  "batch": 24,
+  "labeled_bs": 12,
+  "iters": 30000,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi_supervised_splits/DDTI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "arch": "UNet(in_chns=1, class_num=2)",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/runs/mt/run.py",
+        "sha256": "5d32231791a8a6337f2307b555d215068c248c32ee8dc5824c64d9efa7ab0f66"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/\u5bf9\u6bd4/MeanTeacher_SSL4MIS/code/train_mean_teacher_2D.py",
+        "sha256": "7d1c2fe52045c89a2c7bfa7623efb3427d480c3ca2fdc49d8b98f2d416893602"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi/common.py",
+        "sha256": "1f10f9d965b2d68c7f6e5b4d3dc109e703c7e2f06e361188b4f8f53e542feaae"
+      },
+      {
+        "path": "/home/zyf/\u684c\u9762/code/\u65b0\u65b9\u5411\u2014\u2014\u534a\u76d1\u7763/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "74f01efe4cccb364a6ef2e6ceacbe8e10c443dcb77e065acd34848ee5e933b07"
+  },
+  "outer_split_manifest_sha256": "6584bd7e6d13994f19a1843cee3b914362c6fda0561026e72d1fd619b4ba8277",
+  "subset_split_info_sha256": "e3ccd7afb673551266acd7169abc88fe6ec5a7a1f2b39777d86285b4c0909915"
+}

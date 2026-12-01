@@ -1,0 +1,77 @@
+{
+  "method": "CPS",
+  "paper": "CVPR 2021",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "n_unlabeled": 465,
+  "iterations": 30000,
+  "stream_batch": 8,
+  "effective_images_per_step": 16,
+  "input": [
+    256,
+    256
+  ],
+  "architecture": "official TorchSemiSeg 2x DeepLabV3+ ResNet50-v1c",
+  "input_adaptation": "grayscale repeated to RGB; ImageNet normalization",
+  "optimizer": "two SGD optimizers",
+  "lr": 0.005,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "lr_schedule": "poly(power=0.9)",
+  "cps_weight": 1.5,
+  "supervised_loss": "cross_entropy",
+  "pseudo_label": "cross-branch detached argmax on labeled+unlabeled images",
+  "inference": "branch1, matching official network.eval() behavior",
+  "selection": "best validation Dice from branch1; test never selects",
+  "pretrained_path": "/home/zyf/桌面/code/新方向——半监督/对比/CPS_TorchSemiSeg/pretrained/resnet50_v1c-2cccc1ad.pth",
+  "pretrained_sha256": "2cccc1addc29e23a0df3963d209f997f1e51d590c5b7af60632ca089e5316a8e",
+  "seed": 1337,
+  "split_dir": "/home/zyf/桌面/code/新方向——半监督/semi_supervised_splits/BUSI/seed1337",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/runs/cps/run.py",
+        "sha256": "c9993b94fe760d1f4233d4d72399c6095e1fecee93ea7fc53d078dda7fa5a2f9"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/manifest_seg.py",
+        "sha256": "7a6c0f595d6788dacb0bd5b50b8a24f79c96562a896746f274e32560428b2264"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/CPS_TorchSemiSeg/exp.voc/voc8.res50v3+.CPS/network.py",
+        "sha256": "175d6d2c48c128bd973d3c235a62cc065075040de3e4c239040be727a39f4907"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/CPS_TorchSemiSeg/furnace/base_model/resnet.py",
+        "sha256": "8d92b52b101f0c7233d339e426a211ad45a182cf5594ffca835e5b8e63d65de1"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      }
+    ],
+    "combined_sha256": "d8ad4f9733324dfb8002f2829849e8fcdc8d9aafe26f9c2fe27b665af533d52e"
+  },
+  "outer_split_manifest_sha256": "51b768073f2ff0b632ba57b53f0700a117a1b026de22c67cb4f92381c1891aa3",
+  "subset_split_info_sha256": "754add2f669c275a6c4c756cef3c1ac7e33f10a28a5f81cd1703e9699de0c429"
+}

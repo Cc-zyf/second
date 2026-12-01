@@ -1,0 +1,27 @@
+{
+  "dataset": "TN3K",
+  "seed": 1337,
+  "generation_time": "2026-10-27T14:57:12.883071+00:00",
+  "source_root": "/home/zyf/Desktop/第二方向/数据集/当前/TN3K",
+  "manifest_format": "filename_only",
+  "sampling_method": "sort filenames, shuffle once with independent random.Random(1337), select prefixes",
+  "rounding_method": "floor(n * ratio + 0.5)",
+  "train_count": 2303,
+  "val_count": 576,
+  "test_count": 614,
+  "labeled_10_count": 230,
+  "unlabeled_10_count": 2073,
+  "labeled_20_count": 461,
+  "unlabeled_20_count": 1842,
+  "labeled_10_is_subset_of_labeled_20": true,
+  "validation_passed": true,
+  "manifest_sha256": {
+    "train_all.txt": "4b56f5c38e21fcc6ee21f0d64e6e0d25a78041c6de291a6d8dcf454963b72b1c",
+    "labeled_10.txt": "213ebfda9141bbf54e7921e95c05a5883ba012e5df05931492e6244f92f8d8e9",
+    "unlabeled_10.txt": "a8766d0c93286004407dd368a84add1c600975487ad87262fb1d0cd2f3486ee9",
+    "labeled_20.txt": "8b8a911fc4a9a01bc9ca641d697a0beed4ec6758827da16f2cb561f178adbf27",
+    "unlabeled_20.txt": "53f56091066f0a9f8ec687c243c49903d0f0c0aa5c028ec92248b3083cb49629",
+    "val.txt": "af1dd8659dcfb3d4d5692484ca88e4f7c49baf03954855f6b02397490c040ae2",
+    "test.txt": "2b3ba3833f2bbe9b104f357a8bc95d6c0328302cfcd5fffca88f80c592facbb3"
+  }
+}

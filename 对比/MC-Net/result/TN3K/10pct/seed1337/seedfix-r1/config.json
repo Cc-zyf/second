@@ -1,0 +1,70 @@
+{
+  "method": "MC-Net+",
+  "paper": "MedIA 2022",
+  "dataset": "TN3K",
+  "ratio": "10%",
+  "n_labeled": 230,
+  "n_unlabeled": 2073,
+  "iterations": 30000,
+  "batch": 24,
+  "labeled_bs": 12,
+  "input": [
+    256,
+    256
+  ],
+  "optimizer": "SGD",
+  "lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "temperature": 0.1,
+  "lambda_supervised": 1.0,
+  "consistency_max": 0.1,
+  "consistency_rampup": 200.0,
+  "architecture": "MCNet2d_v2: shared UNet encoder + 3 heterogeneous decoders",
+  "inference": "decoder1 (ordinary bilinear encoder-decoder path)",
+  "seed": 1337,
+  "split_dir": "/home/zyf/桌面/code/新方向——半监督/semi_supervised_splits/TN3K/seed1337",
+  "selection": "best validation Dice; test never selects",
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/runs/mcnet/run.py",
+        "sha256": "eeae3e3d55825a4f53582db73d77cf929ed8b9cc92618a48cbc3f684b3c9cbb5"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/MC-Net/code/train_mcnet_2d.py",
+        "sha256": "2a260e5ffeb958d1503a62769c1119804cfc4d41a0c1f72f8def4da3954af9b8"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/对比/MC-Net/code/networks/unet.py",
+        "sha256": "d23692aa6c43e9fba7613b25699f32219c1c970a063d036a71e90098a73cc8a1"
+      },
+      {
+        "path": "/home/zyf/桌面/code/新方向——半监督/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      }
+    ],
+    "combined_sha256": "c5fa900d187cc2daa6aeaad84d96f215d9b859bcf4da2a95156d83db536db9b9"
+  },
+  "outer_split_manifest_sha256": "51b768073f2ff0b632ba57b53f0700a117a1b026de22c67cb4f92381c1891aa3",
+  "subset_split_info_sha256": "95201ce5131b6dda67d10f8d02cf7fe5c5a5e9c5ad1651b6f9550e84a48a98e0"
+}

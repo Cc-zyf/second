@@ -1,0 +1,10 @@
+{
+  "method": "MeanTeacher",
+  "dataset": "TN3K",
+  "ratio": "10%",
+  "test_dice": 0.6762650191548754,
+  "test_iou": 0.5730618739624075,
+  "test_hd95_raw_px": 95.1068828826971,
+  "selection_rule": "checkpoint selected only by validation Dice; test never selects",
+  "checkpoint": "unet_best_model.pth"
+}

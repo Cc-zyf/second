@@ -1,0 +1,7 @@
+{
+  "test_dice": 0.5558037183685767,
+  "test_iou": 0.43268818480040155,
+  "test_hd95_raw_px": 77.62443645022603,
+  "checkpoint_step": 7800,
+  "selection_rule": "checkpoint selected only by validation Dice; official branch1 evaluated"
+}
