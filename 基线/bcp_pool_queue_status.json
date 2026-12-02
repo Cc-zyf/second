@@ -67,13 +67,83 @@
       "bcp_val_dice": 72.02,
       "delta_val_vs_bcp": 2.34,
       "attached": true
+    },
+    {
+      "channel": 5,
+      "method": "only_UMS_BCP",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "elapsed_sec": 62503.2,
+      "peak_vram_mb": 1906.0,
+      "val_dice": 68.31,
+      "bcp_val_dice": 72.02,
+      "delta_val_vs_bcp": -3.71
     }
   ],
   "skipped": [],
   "failed": [],
   "needs_review": [],
-  "cancelled_by_threshold": [],
-  "eliminated_methods": {},
+  "cancelled_by_threshold": [
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "TN3K",
+      "ratio": "20",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "BUSI-WHU",
+      "ratio": "10",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    },
+    {
+      "method": "only_UMS_BCP",
+      "dataset": "BUSI-WHU",
+      "ratio": "20",
+      "trigger": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    }
+  ],
+  "eliminated_methods": {
+    "only_UMS_BCP": {
+      "eliminated": true,
+      "completed_cells": 1,
+      "missing_cells": [],
+      "trigger": {
+        "dataset": "BUSI",
+        "ratio": "10",
+        "method_val_dice": 68.31,
+        "bcp_val_dice": 72.02,
+        "delta_val_vs_bcp": -3.71,
+        "drop_val_vs_bcp": 3.71,
+        "threshold_pct": 1.5
+      },
+      "reason": "[Val熔断] BUSI 10%: val=68.31% vs BCP val=72.02% (Δval=-3.71%, 低于基线 3.71% > 1.50%)"
+    }
+  },
   "passed_methods": {},
   "incomplete_methods": {},
   "running": [
@@ -84,8 +154,8 @@
       "ratio": "20",
       "pid": 3191498,
       "est_mb": 3000,
-      "peak_vram_mb": 1248.0,
-      "elapsed_min": 6.2,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 218.8,
       "attached": false
     },
     {
@@ -95,8 +165,8 @@
       "ratio": "20",
       "pid": 3192017,
       "est_mb": 3000,
-      "peak_vram_mb": 1246.0,
-      "elapsed_min": 3.8,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 216.5,
       "attached": false
     },
     {
@@ -106,8 +176,8 @@
       "ratio": "20",
       "pid": 3192543,
       "est_mb": 3100,
-      "peak_vram_mb": 1246.0,
-      "elapsed_min": 1.0,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 213.7,
       "attached": false
     },
     {
@@ -118,21 +188,21 @@
       "pid": 3002463,
       "est_mb": 3000,
       "peak_vram_mb": 1896.0,
-      "elapsed_min": 830.6,
+      "elapsed_min": 1043.3,
       "attached": false
     },
     {
       "channel": 5,
-      "method": "only_UMS_BCP",
+      "method": "only_DACR_Head",
       "dataset": "BUSI",
       "ratio": "10",
-      "pid": 3002816,
-      "est_mb": 3000,
-      "peak_vram_mb": 1906.0,
-      "elapsed_min": 829.8,
+      "pid": 3222380,
+      "est_mb": 3400,
+      "peak_vram_mb": 1464.0,
+      "elapsed_min": 0.8,
       "attached": false
     }
   ],
-  "pending_count": 72,
-  "updated_at": "2026-12-01T21:38:17.511981+00:00"
+  "pending_count": 64,
+  "updated_at": "2026-12-02T01:10:57.275711+00:00"
 }
