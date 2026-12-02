@@ -59,16 +59,16 @@ DEFAULT_POOL = [
 ]
 
 EST_MB = {
-    "only_ConfMixSup": 3000,
-    "ctrl_SpatialStrong": 3000,
-    "only_WSP_Dual": 3100,
-    "only_HIP_BCP": 3000,
-    "only_UMS_BCP": 3000,
-    "only_DACR_Head": 3400,
-    "only_FeatDrop": 3500,
-    "only_WFD_Skip": 3400,
-    "only_DualStrong": 4200,
-    "only_DC_UNet": 4200,
+    "only_ConfMixSup": 2400,
+    "ctrl_SpatialStrong": 2400,
+    "only_WSP_Dual": 2500,
+    "only_HIP_BCP": 2400,
+    "only_UMS_BCP": 2400,
+    "only_DACR_Head": 2700,
+    "only_FeatDrop": 2800,
+    "only_WFD_Skip": 2700,
+    "only_DualStrong": 3500,
+    "only_DC_UNet": 3500,
 }
 
 
