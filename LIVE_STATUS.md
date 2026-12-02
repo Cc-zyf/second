@@ -1,17 +1,17 @@
 # 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)
 
-> 生成时间：2026-12-02 10:48:16 +0800
+> 生成时间：2026-12-02 12:19:37 +0800
 > 调度器模式：`pool_val_circuit_breaker` ｜ 并发通道：`[1, 2, 3, 4, 5]` ｜ 验证集熔断阈值：`BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%`
 
 ## 一、当前正在 GPU 运行的任务
 
 | 通道 | 沙盒方法 | 数据集 | 比例 | 阶段耗时 (min) | 峰值显存 (MB) |
 |---:|---|---|---:|---:|---:|
-| CH1 | `only_ConfMixSup` | DDTI | 10% | 4.6 | 1248.0 |
-| CH2 | `ctrl_SpatialStrong` | DDTI | 10% | 3.9 | 1248.0 |
-| CH3 | `only_WSP_Dual` | DDTI | 10% | 3.1 | 1246.0 |
-| CH4 | `only_HIP_BCP` | DDTI | 10% | 2.3 | 1246.0 |
-| CH5 | `only_DACR_Head` | BUSI | 20% | 1.5 | 1464.0 |
+| CH1 | `only_ConfMixSup` | DDTI | 10% | 95.8 | 1250.0 |
+| CH2 | `ctrl_SpatialStrong` | DDTI | 10% | 95.0 | 1250.0 |
+| CH3 | `only_WSP_Dual` | DDTI | 10% | 94.3 | 1250.0 |
+| CH4 | `only_HIP_BCP` | DDTI | 10% | 93.5 | 1248.0 |
+| CH5 | `only_DACR_Head` | BUSI | 20% | 92.7 | 1464.0 |
 
 - 调度统计：已完成 `5` ｜ 失败 `5` ｜ 熔断取消 `7` ｜ 待跑 `58`
 

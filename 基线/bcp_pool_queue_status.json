@@ -206,8 +206,8 @@
       "ratio": "10",
       "pid": 3238213,
       "est_mb": 3000,
-      "peak_vram_mb": 1248.0,
-      "elapsed_min": 4.6,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 95.8,
       "attached": false
     },
     {
@@ -217,8 +217,8 @@
       "ratio": "10",
       "pid": 3238660,
       "est_mb": 3000,
-      "peak_vram_mb": 1248.0,
-      "elapsed_min": 3.9,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 95.0,
       "attached": false
     },
     {
@@ -228,8 +228,8 @@
       "ratio": "10",
       "pid": 3238867,
       "est_mb": 3100,
-      "peak_vram_mb": 1246.0,
-      "elapsed_min": 3.1,
+      "peak_vram_mb": 1250.0,
+      "elapsed_min": 94.3,
       "attached": false
     },
     {
@@ -239,8 +239,8 @@
       "ratio": "10",
       "pid": 3239044,
       "est_mb": 3000,
-      "peak_vram_mb": 1246.0,
-      "elapsed_min": 2.3,
+      "peak_vram_mb": 1248.0,
+      "elapsed_min": 93.5,
       "attached": false
     },
     {
@@ -251,10 +251,10 @@
       "pid": 3239238,
       "est_mb": 3400,
       "peak_vram_mb": 1464.0,
-      "elapsed_min": 1.5,
+      "elapsed_min": 92.7,
       "attached": false
     }
   ],
   "pending_count": 58,
-  "updated_at": "2026-12-02T02:48:11.495682+00:00"
+  "updated_at": "2026-12-02T04:19:22.926980+00:00"
 }
