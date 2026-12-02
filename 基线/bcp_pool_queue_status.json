@@ -132,6 +132,46 @@
       "ratio": "20",
       "exit_code": -9,
       "elapsed_sec": 5542.1
+    },
+    {
+      "channel": 1,
+      "method": "only_ConfMixSup",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "exit_code": -9,
+      "elapsed_sec": 20676.7
+    },
+    {
+      "channel": 2,
+      "method": "ctrl_SpatialStrong",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "exit_code": -9,
+      "elapsed_sec": 20631.0
+    },
+    {
+      "channel": 3,
+      "method": "only_WSP_Dual",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "exit_code": -9,
+      "elapsed_sec": 20585.4
+    },
+    {
+      "channel": 4,
+      "method": "only_HIP_BCP",
+      "dataset": "DDTI",
+      "ratio": "10",
+      "exit_code": -9,
+      "elapsed_sec": 20539.1
+    },
+    {
+      "channel": 5,
+      "method": "only_DACR_Head",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "exit_code": -9,
+      "elapsed_sec": 20492.8
     }
   ],
   "needs_review": [],
@@ -203,58 +243,25 @@
       "channel": 1,
       "method": "only_ConfMixSup",
       "dataset": "DDTI",
-      "ratio": "10",
-      "pid": 3238213,
+      "ratio": "20",
+      "pid": 3319967,
       "est_mb": 3000,
-      "peak_vram_mb": 1250.0,
-      "elapsed_min": 106.4,
+      "peak_vram_mb": 1248.0,
+      "elapsed_min": 1.0,
       "attached": false
     },
     {
       "channel": 2,
       "method": "ctrl_SpatialStrong",
       "dataset": "DDTI",
-      "ratio": "10",
-      "pid": 3238660,
-      "est_mb": 3000,
-      "peak_vram_mb": 1250.0,
-      "elapsed_min": 105.6,
-      "attached": false
-    },
-    {
-      "channel": 3,
-      "method": "only_WSP_Dual",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "pid": 3238867,
-      "est_mb": 3100,
-      "peak_vram_mb": 1250.0,
-      "elapsed_min": 104.8,
-      "attached": false
-    },
-    {
-      "channel": 4,
-      "method": "only_HIP_BCP",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "pid": 3239044,
-      "est_mb": 3000,
-      "peak_vram_mb": 1248.0,
-      "elapsed_min": 104.1,
-      "attached": false
-    },
-    {
-      "channel": 5,
-      "method": "only_DACR_Head",
-      "dataset": "BUSI",
       "ratio": "20",
-      "pid": 3239238,
-      "est_mb": 3400,
-      "peak_vram_mb": 1464.0,
-      "elapsed_min": 103.3,
+      "pid": 3320427,
+      "est_mb": 3000,
+      "peak_vram_mb": 1246.0,
+      "elapsed_min": 0.3,
       "attached": false
     }
   ],
-  "pending_count": 58,
-  "updated_at": "2026-12-02T04:29:56.312698+00:00"
+  "pending_count": 56,
+  "updated_at": "2026-12-02T08:29:12.681494+00:00"
 }
