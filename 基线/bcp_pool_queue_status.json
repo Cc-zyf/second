@@ -32,7 +32,20 @@
     "only_DC_UNet"
   ],
   "total_jobs": 80,
-  "completed": [],
+  "completed": [
+    {
+      "channel": 2,
+      "method": "ctrl_SpatialStrong",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "elapsed_sec": 31610.8,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 77.74,
+      "bcp_val_dice": 76.97,
+      "delta_val_vs_bcp": 0.77,
+      "attached": true
+    }
+  ],
   "skipped": [
     {
       "method": "only_UMS_BCP",
@@ -137,20 +150,20 @@
       "ratio": "20",
       "pid": 7888,
       "est_mb": 2400,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 11.0,
+      "peak_vram_mb": 1892.0,
+      "elapsed_min": 528.1,
       "attached": true
     },
     {
       "channel": 2,
       "method": "ctrl_SpatialStrong",
-      "dataset": "BUSI",
-      "ratio": "20",
-      "pid": 8191,
+      "dataset": "DDTI",
+      "ratio": "10",
+      "pid": 190120,
       "est_mb": 2400,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 10.2,
-      "attached": true
+      "peak_vram_mb": 1130.0,
+      "elapsed_min": 0.5,
+      "attached": false
     },
     {
       "channel": 3,
@@ -159,8 +172,8 @@
       "ratio": "20",
       "pid": 8498,
       "est_mb": 2500,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 9.5,
+      "peak_vram_mb": 1892.0,
+      "elapsed_min": 526.6,
       "attached": true
     },
     {
@@ -170,8 +183,8 @@
       "ratio": "20",
       "pid": 8783,
       "est_mb": 2400,
-      "peak_vram_mb": 1132.0,
-      "elapsed_min": 8.7,
+      "peak_vram_mb": 1896.0,
+      "elapsed_min": 525.8,
       "attached": true
     },
     {
@@ -181,8 +194,8 @@
       "ratio": "10",
       "pid": 10796,
       "est_mb": 2700,
-      "peak_vram_mb": 1260.0,
-      "elapsed_min": 2.5,
+      "peak_vram_mb": 2140.0,
+      "elapsed_min": 519.7,
       "attached": false
     },
     {
@@ -192,11 +205,11 @@
       "ratio": "10",
       "pid": 11210,
       "est_mb": 2800,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 1.8,
+      "peak_vram_mb": 2708.0,
+      "elapsed_min": 518.9,
       "attached": false
     }
   ],
-  "pending_count": 62,
-  "updated_at": "2026-12-02T14:33:34.280385+00:00"
+  "pending_count": 61,
+  "updated_at": "2026-12-02T23:10:41.726008+00:00"
 }
