@@ -1,5 +1,6 @@
 # 变更日志 (`CHANGELOG.md`)
 
+- **2026-12-02 21:44:46 +0800** | Add Colab live GitHub publisher (colab_github_sync.py) and Python 3.12 asyncore auto-fix in BCP_Colab_Runner.ipynb (`LIVE_STATUS.md`)
 - **2026-12-02 21:44:21 +0800** | Add Colab live GitHub publisher (colab_github_sync.py) and Python 3.12 asyncore auto-fix in BCP_Colab_Runner.ipynb (`BCP_Colab_Runner.ipynb, colab_github_sync.py, sync_second_repo.py, \345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/ctrl_SpatialStrong/result/DDTI/20pct/seed1337/seedfix-r1/config.json, \345\237\272\347\272\277/only_ConfMixSup/result/DDTI/20pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-02 12:30:05 +0800** | Update BCP_Colab_Runner.ipynb to auto-clone and reassemble split bundle from test111.git into Drive (`BCP_Colab_Runner.ipynb, \345\237\272\347\272\277/bcp_pool_queue_status.json`)
 - **2026-12-02 12:19:37 +0800** | Add turnkey Google Colab runner notebook (BCP_Colab_Runner.ipynb) with Drive & Release support (`BCP_Colab_Runner.ipynb, sync_second_repo.py, \345\237\272\347\272\277/bcp_pool_queue_status.json`)
