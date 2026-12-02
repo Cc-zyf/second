@@ -12,7 +12,7 @@
   "val_interval": 200,
   "lr": 0.01,
   "seed": 1337,
-  "split_dir": "/content/bcp_work/semi_supervised_splits/BUSI/seed1337",
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/BUSI/seed1337",
   "input": [
     256,
     256
@@ -39,31 +39,31 @@
   "code_fingerprint": {
     "files": [
       {
-        "path": "/content/bcp_work/基线/only_ConfMixSup/run.py",
+        "path": "/home/zyf/Desktop/第二方向/基线/only_ConfMixSup/run.py",
         "sha256": "46b6d03747db8f203f7bcd5bedeec9afd167ff6b6a6fb603083a82775b347ef3"
       },
       {
-        "path": "/content/bcp_work/基线/only_ConfMixSup/code/ACDC_BCP_train.py",
-        "sha256": "05ea4557ac8d6aa2ed24544dc0f3fdc3640aaa678b4ee20fe35fac14a26631f3"
+        "path": "/home/zyf/Desktop/第二方向/基线/only_ConfMixSup/code/ACDC_BCP_train.py",
+        "sha256": "5db5c1595fad8ab9ca9ba472d34f386dee0af585b5ed2b3a60e49da3207725a1"
       },
       {
-        "path": "/content/bcp_work/基线/only_ConfMixSup/code/networks/unet.py",
+        "path": "/home/zyf/Desktop/第二方向/基线/only_ConfMixSup/code/networks/unet.py",
         "sha256": "1b6da681519622dac07fd1e63828271e937d3d313c068f6d03be0e503fa1faa4"
       },
       {
-        "path": "/content/bcp_work/基线/only_ConfMixSup/code/networks/modules_conf_mixsup.py",
+        "path": "/home/zyf/Desktop/第二方向/基线/only_ConfMixSup/code/networks/modules_conf_mixsup.py",
         "sha256": "e8b4a51561e8e794033b48cb232258cd8e8dece5c63d2bd0a07fd811d2d0dc68"
       },
       {
-        "path": "/content/bcp_work/semi/common.py",
+        "path": "/home/zyf/Desktop/第二方向/semi/common.py",
         "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
       },
       {
-        "path": "/content/bcp_work/semi/repro.py",
+        "path": "/home/zyf/Desktop/第二方向/semi/repro.py",
         "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
       }
     ],
-    "combined_sha256": "14adea719440bbd7d73b49974594a6f6620c43bfc70a7a45cf7a19407309496a"
+    "combined_sha256": "be0a13bf59d7ea22a10ccdcd6f45162838775bd43ecaff5aff9e2a37b144185a"
   },
   "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
   "subset_split_info_sha256": "af5129af453bfdf3f9b399d984bedf765acbbd02633a1aa0db3f0c4eb637d85b"
