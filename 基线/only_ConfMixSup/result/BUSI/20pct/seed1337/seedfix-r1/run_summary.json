@@ -1,0 +1,28 @@
+{
+  "method": "only_ConfMixSup",
+  "dataset": "BUSI",
+  "ratio": "20%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 31788.27,
+  "training_time_hours": 8.8301,
+  "peak_vram_mb": 1518.8,
+  "params_inference_M": 1.8265,
+  "flops_inference_G": 5.8615,
+  "inference_ms_per_image": 3.313,
+  "profile_device": "cuda",
+  "best_checkpoint": "self_train/unet_best_model.pth",
+  "best_checkpoint_mb": 7.06,
+  "pruned_checkpoints_count": 21,
+  "val_dice": 0.750214,
+  "test_dice": 0.6365176417131271,
+  "test_iou": 0.5590778092856046,
+  "test_hd95_raw_px": 161.84038924134214,
+  "mechanism_stats": {
+    "mean_teacher_conf": 0.9625,
+    "low_conf_lt05_pct": 2.4,
+    "w_min": 0.15,
+    "gamma": 1.0,
+    "soft_weight": 0.0
+  },
+  "completed_at": "2026-12-02T23:12:27.982690+00:00"
+}
