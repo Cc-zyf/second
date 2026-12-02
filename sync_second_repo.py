@@ -135,7 +135,7 @@ def collect_allowlist():
     # Top-level README, manifest, requirements, publisher, sync script
     if (SRC_ROOT / "SECOND_REPO_README.md").is_file():
         items.append((SRC_ROOT / "SECOND_REPO_README.md", "README.md"))
-    for fn in ("BCP_Colab_Runner.ipynb", "colab_github_sync.py", "requirements.txt", "SPLIT_MANIFEST.json", "publish_bcp_create.py", "sync_second_repo.py"):
+    for fn in ("requirements.txt", "SPLIT_MANIFEST.json", "publish_bcp_create.py", "sync_second_repo.py"):
         p = SRC_ROOT / fn
         if p.is_file() and p.stat().st_size <= MAX_SINGLE_FILE_BYTES:
             items.append((p, fn))

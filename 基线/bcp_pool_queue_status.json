@@ -1,7 +1,7 @@
 {
   "mode": "pool_val_circuit_breaker",
   "gate_metric": "val_dice_only_no_test_leakage",
-  "budget_mb": 20000,
+  "budget_mb": 10000,
   "drop_threshold_pct": 1.0,
   "drop_thresholds_pct": {
     "BUSI": 1.5,
@@ -12,10 +12,7 @@
   "drop_threshold_rule": "BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%",
   "channels": [
     1,
-    2,
-    3,
-    4,
-    5
+    2
   ],
   "tag": "seedfix-r1",
   "candidate_pool": [
@@ -31,149 +28,27 @@
     "only_DC_UNet"
   ],
   "total_jobs": 80,
-  "completed": [
+  "completed": [],
+  "skipped": [
     {
-      "channel": 1,
-      "method": "only_ConfMixSup",
-      "dataset": "BUSI",
-      "ratio": "10",
-      "elapsed_sec": 51617.6,
-      "peak_vram_mb": 1904.0,
-      "val_dice": 71.69,
-      "bcp_val_dice": 72.02,
-      "delta_val_vs_bcp": -0.33,
-      "attached": true
-    },
-    {
-      "channel": 2,
-      "method": "ctrl_SpatialStrong",
-      "dataset": "BUSI",
-      "ratio": "10",
-      "elapsed_sec": 51710.6,
-      "peak_vram_mb": 1896.0,
-      "val_dice": 77.26,
-      "bcp_val_dice": 72.02,
-      "delta_val_vs_bcp": 5.24,
-      "attached": true
-    },
-    {
-      "channel": 3,
-      "method": "only_WSP_Dual",
-      "dataset": "BUSI",
-      "ratio": "10",
-      "elapsed_sec": 51834.9,
-      "peak_vram_mb": 1896.0,
-      "val_dice": 74.36,
-      "bcp_val_dice": 72.02,
-      "delta_val_vs_bcp": 2.34,
-      "attached": true
-    },
-    {
-      "channel": 5,
       "method": "only_UMS_BCP",
       "dataset": "BUSI",
-      "ratio": "10",
-      "elapsed_sec": 62503.2,
-      "peak_vram_mb": 1906.0,
-      "val_dice": 68.31,
-      "bcp_val_dice": 72.02,
-      "delta_val_vs_bcp": -3.71
+      "ratio": "10"
     },
-    {
-      "channel": 4,
-      "method": "only_HIP_BCP",
-      "dataset": "BUSI",
-      "ratio": "10",
-      "elapsed_sec": 62611.1,
-      "peak_vram_mb": 1896.0,
-      "val_dice": 70.59,
-      "bcp_val_dice": 72.02,
-      "delta_val_vs_bcp": -1.43
-    }
-  ],
-  "skipped": [],
-  "failed": [
     {
       "channel": 1,
       "method": "only_ConfMixSup",
       "dataset": "BUSI",
-      "ratio": "20",
-      "exit_code": -9,
-      "elapsed_sec": 18686.5
+      "ratio": "10"
     },
     {
       "channel": 2,
       "method": "ctrl_SpatialStrong",
       "dataset": "BUSI",
-      "ratio": "20",
-      "exit_code": -9,
-      "elapsed_sec": 18548.0
-    },
-    {
-      "channel": 3,
-      "method": "only_WSP_Dual",
-      "dataset": "BUSI",
-      "ratio": "20",
-      "exit_code": -9,
-      "elapsed_sec": 18378.3
-    },
-    {
-      "channel": 5,
-      "method": "only_DACR_Head",
-      "dataset": "BUSI",
-      "ratio": "10",
-      "exit_code": -9,
-      "elapsed_sec": 5603.4
-    },
-    {
-      "channel": 4,
-      "method": "only_HIP_BCP",
-      "dataset": "BUSI",
-      "ratio": "20",
-      "exit_code": -9,
-      "elapsed_sec": 5542.1
-    },
-    {
-      "channel": 1,
-      "method": "only_ConfMixSup",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "exit_code": -9,
-      "elapsed_sec": 20676.7
-    },
-    {
-      "channel": 2,
-      "method": "ctrl_SpatialStrong",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "exit_code": -9,
-      "elapsed_sec": 20631.0
-    },
-    {
-      "channel": 3,
-      "method": "only_WSP_Dual",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "exit_code": -9,
-      "elapsed_sec": 20585.4
-    },
-    {
-      "channel": 4,
-      "method": "only_HIP_BCP",
-      "dataset": "DDTI",
-      "ratio": "10",
-      "exit_code": -9,
-      "elapsed_sec": 20539.1
-    },
-    {
-      "channel": 5,
-      "method": "only_DACR_Head",
-      "dataset": "BUSI",
-      "ratio": "20",
-      "exit_code": -9,
-      "elapsed_sec": 20492.8
+      "ratio": "10"
     }
   ],
+  "failed": [],
   "needs_review": [],
   "cancelled_by_threshold": [
     {
@@ -242,26 +117,26 @@
     {
       "channel": 1,
       "method": "only_ConfMixSup",
-      "dataset": "DDTI",
+      "dataset": "BUSI",
       "ratio": "20",
-      "pid": 3319967,
+      "pid": 7036,
       "est_mb": 3000,
-      "peak_vram_mb": 1248.0,
-      "elapsed_min": 1.0,
+      "peak_vram_mb": 1428.0,
+      "elapsed_min": 26.0,
       "attached": false
     },
     {
       "channel": 2,
       "method": "ctrl_SpatialStrong",
-      "dataset": "DDTI",
+      "dataset": "BUSI",
       "ratio": "20",
-      "pid": 3320427,
+      "pid": 7264,
       "est_mb": 3000,
-      "peak_vram_mb": 1246.0,
-      "elapsed_min": 0.3,
+      "peak_vram_mb": 1428.0,
+      "elapsed_min": 25.2,
       "attached": false
     }
   ],
-  "pending_count": 56,
-  "updated_at": "2026-12-02T08:29:12.681494+00:00"
+  "pending_count": 68,
+  "updated_at": "2026-12-02T13:49:44.065134+00:00"
 }
