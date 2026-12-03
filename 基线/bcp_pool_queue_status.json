@@ -168,6 +168,28 @@
       "val_dice": 77.42,
       "bcp_val_dice": 76.97,
       "delta_val_vs_bcp": 0.45
+    },
+    {
+      "channel": 2,
+      "method": "ctrl_SpatialStrong",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 25807.4,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 73.61,
+      "bcp_val_dice": 71.26,
+      "delta_val_vs_bcp": 2.35
+    },
+    {
+      "channel": 3,
+      "method": "only_WSP_Dual",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 25792.3,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 73.33,
+      "bcp_val_dice": 71.26,
+      "delta_val_vs_bcp": 2.07
     }
   ],
   "skipped": [
@@ -325,30 +347,30 @@
       "ratio": "20",
       "pid": 385346,
       "est_mb": 2700,
-      "peak_vram_mb": 1278.0,
-      "elapsed_min": 92.7,
+      "peak_vram_mb": 2108.0,
+      "elapsed_min": 263.4,
       "attached": false
     },
     {
       "channel": 2,
       "method": "ctrl_SpatialStrong",
-      "dataset": "DDTI",
-      "ratio": "20",
-      "pid": 328726,
+      "dataset": "TN3K",
+      "ratio": "10",
+      "pid": 473029,
       "est_mb": 2400,
-      "peak_vram_mb": 1892.0,
-      "elapsed_min": 262.0,
+      "peak_vram_mb": 1134.0,
+      "elapsed_min": 2.5,
       "attached": false
     },
     {
       "channel": 3,
       "method": "only_WSP_Dual",
-      "dataset": "DDTI",
-      "ratio": "20",
-      "pid": 329425,
+      "dataset": "TN3K",
+      "ratio": "10",
+      "pid": 473638,
       "est_mb": 2500,
-      "peak_vram_mb": 1892.0,
-      "elapsed_min": 259.9,
+      "peak_vram_mb": 1130.0,
+      "elapsed_min": 0.8,
       "attached": false
     },
     {
@@ -359,7 +381,7 @@
       "pid": 332247,
       "est_mb": 2400,
       "peak_vram_mb": 1896.0,
-      "elapsed_min": 251.8,
+      "elapsed_min": 422.5,
       "attached": false
     },
     {
@@ -369,8 +391,8 @@
       "ratio": "10",
       "pid": 400600,
       "est_mb": 2700,
-      "peak_vram_mb": 1260.0,
-      "elapsed_min": 47.4,
+      "peak_vram_mb": 2140.0,
+      "elapsed_min": 218.1,
       "attached": false
     },
     {
@@ -380,11 +402,11 @@
       "ratio": "10",
       "pid": 415881,
       "est_mb": 2800,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 2.0,
+      "peak_vram_mb": 2708.0,
+      "elapsed_min": 172.7,
       "attached": false
     }
   ],
-  "pending_count": 44,
-  "updated_at": "2026-12-03T10:26:51.117773+00:00"
+  "pending_count": 42,
+  "updated_at": "2026-12-03T13:17:33.517713+00:00"
 }
