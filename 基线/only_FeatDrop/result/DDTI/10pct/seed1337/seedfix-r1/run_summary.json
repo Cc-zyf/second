@@ -1,0 +1,22 @@
+{
+  "method": "only_FeatDrop",
+  "dataset": "DDTI",
+  "ratio": "10%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 30729.47,
+  "training_time_hours": 8.536,
+  "peak_vram_mb": 2320.4,
+  "params_inference_M": 1.8265,
+  "flops_inference_G": 5.8615,
+  "inference_ms_per_image": 3.925,
+  "profile_device": "cuda",
+  "best_checkpoint": "self_train/unet_best_model.pth",
+  "best_checkpoint_mb": 7.06,
+  "pruned_checkpoints_count": 17,
+  "val_dice": 0.662994,
+  "test_dice": 0.6496781272995035,
+  "test_iou": 0.5280313973970082,
+  "test_hd95_raw_px": 73.01100926132338,
+  "mechanism_stats": null,
+  "completed_at": "2026-12-03T22:47:05.756197+00:00"
+}
