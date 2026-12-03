@@ -1,0 +1,70 @@
+{
+  "method": "only_DualStrong",
+  "innovation": "Innovation #5: Heterogeneous Dual-Strong Views with Mutual Consistency (DualStrong-BCP)",
+  "base": "BCP (CVPR 2023)",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "val_interval": 200,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/content/bcp_work/semi_supervised_splits/BUSI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/content/bcp_work/基线/only_DualStrong/run.py",
+        "sha256": "d9b9c94c8c3b6903030b6e1cd13dc096ea5c28a772cb0b6cad871870902662d3"
+      },
+      {
+        "path": "/content/bcp_work/基线/only_DualStrong/code/ACDC_BCP_train.py",
+        "sha256": "12ecc3b66f8dd98f4d8053ad3ca91579a8fc9771fa8b61acbdac589ef3108370"
+      },
+      {
+        "path": "/content/bcp_work/基线/only_DualStrong/code/networks/unet.py",
+        "sha256": "1b6da681519622dac07fd1e63828271e937d3d313c068f6d03be0e503fa1faa4"
+      },
+      {
+        "path": "/content/bcp_work/基线/only_DualStrong/code/networks/modules_dual_strong.py",
+        "sha256": "553cbcc6347b8a08411ebdfeecb79491718618c01057f9b79ce0aa34bbd7b8a2"
+      },
+      {
+        "path": "/content/bcp_work/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      },
+      {
+        "path": "/content/bcp_work/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "c00ff1180a417ede08cb8afb7e23c61cdc450ae0425ab9770ece85f161f00e7c"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "af5129af453bfdf3f9b399d984bedf765acbbd02633a1aa0db3f0c4eb637d85b"
+}
