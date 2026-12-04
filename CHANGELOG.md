@@ -1,5 +1,6 @@
 # 变更日志 (`CHANGELOG.md`)
 
+- **2026-12-04 14:21:19 +0800** | colab auto-sync: update 4 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/only_DACR_Head/result/DDTI/20pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DACR_Head/result/DDTI/20pct/seed1337/seedfix-r1/test_metrics.json, \345\237\272\347\272\277/only_DACR_Head/result/TN3K/10pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-04 10:27:00 +0800** | colab auto-sync: update 4 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/only_DualStrong/result/BUSI/10pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/BUSI/10pct/seed1337/seedfix-r1/test_metrics.json, \345\237\272\347\272\277/only_DualStrong/result/BUSI/20pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-04 08:40:29 +0800** | colab auto-sync: update 2 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/only_WFD_Skip/result/DDTI/10pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-04 08:37:23 +0800** | colab auto-sync: update 3 file(s) (`\345\237\272\347\272\277/bcp_pool_queue_status.json, \345\237\272\347\272\277/only_WFD_Skip/result/BUSI/20pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_WFD_Skip/result/BUSI/20pct/seed1337/seedfix-r1/test_metrics.json`)
