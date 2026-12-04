@@ -1,18 +1,18 @@
 # 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)
 
-> 生成时间：2026-12-04 08:37:23 +0800
+> 生成时间：2026-12-04 08:40:29 +0800
 > 调度器模式：`pool_val_circuit_breaker` ｜ 并发通道：`[1, 2, 3, 4, 5, 6]` ｜ 验证集熔断阈值：`BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%`
 
 ## 一、当前正在 GPU 运行的任务
 
 | 通道 | 沙盒方法 | 数据集 | 比例 | 阶段耗时 (min) | 峰值显存 (MB) |
 |---:|---|---|---:|---:|---:|
-| CH1 | `only_WSP_Dual` | TN3K | 20% | 124.0 | 1892.0 |
-| CH2 | `ctrl_SpatialStrong` | TN3K | 20% | 122.7 | 1892.0 |
-| CH3 | `only_FeatDrop` | DDTI | 20% | 110.0 | 2708.0 |
-| CH4 | `only_WFD_Skip` | DDTI | 10% | 0.0 | 0.0 |
-| CH5 | `only_DualStrong` | BUSI | 10% | 621.0 | 3438.0 |
-| CH6 | `only_DACR_Head` | DDTI | 20% | 142.5 | 2140.0 |
+| CH1 | `only_WSP_Dual` | TN3K | 20% | 127.0 | 1892.0 |
+| CH2 | `ctrl_SpatialStrong` | TN3K | 20% | 125.8 | 1892.0 |
+| CH3 | `only_FeatDrop` | DDTI | 20% | 113.1 | 2708.0 |
+| CH4 | `only_WFD_Skip` | DDTI | 10% | 3.0 | 1276.0 |
+| CH5 | `only_DualStrong` | BUSI | 10% | 624.1 | 3438.0 |
+| CH6 | `only_DACR_Head` | DDTI | 20% | 145.5 | 2140.0 |
 
 - 调度统计：已完成 `5` ｜ 失败 `0` ｜ 熔断取消 `0` ｜ 待跑 `24`
 
