@@ -83,6 +83,17 @@
       "val_dice": 77.38,
       "bcp_val_dice": 76.97,
       "delta_val_vs_bcp": 0.41
+    },
+    {
+      "channel": 5,
+      "method": "only_DualStrong",
+      "dataset": "BUSI",
+      "ratio": "10",
+      "elapsed_sec": 43831.4,
+      "peak_vram_mb": 3438.0,
+      "val_dice": 76.12,
+      "bcp_val_dice": 72.02,
+      "delta_val_vs_bcp": 4.1
     }
   ],
   "skipped": [
@@ -180,7 +191,7 @@
       "pid": 168779,
       "est_mb": 2500,
       "peak_vram_mb": 1892.0,
-      "elapsed_min": 127.0,
+      "elapsed_min": 233.5,
       "attached": false
     },
     {
@@ -191,7 +202,7 @@
       "pid": 169229,
       "est_mb": 2400,
       "peak_vram_mb": 1892.0,
-      "elapsed_min": 125.8,
+      "elapsed_min": 232.2,
       "attached": false
     },
     {
@@ -202,7 +213,7 @@
       "pid": 173500,
       "est_mb": 2800,
       "peak_vram_mb": 2708.0,
-      "elapsed_min": 113.1,
+      "elapsed_min": 219.5,
       "attached": false
     },
     {
@@ -212,19 +223,19 @@
       "ratio": "10",
       "pid": 209920,
       "est_mb": 2700,
-      "peak_vram_mb": 1276.0,
-      "elapsed_min": 3.0,
+      "peak_vram_mb": 2108.0,
+      "elapsed_min": 109.5,
       "attached": false
     },
     {
       "channel": 5,
       "method": "only_DualStrong",
       "dataset": "BUSI",
-      "ratio": "10",
-      "pid": 5870,
+      "ratio": "20",
+      "pid": 246231,
       "est_mb": 3500,
-      "peak_vram_mb": 3438.0,
-      "elapsed_min": 624.1,
+      "peak_vram_mb": 0.0,
+      "elapsed_min": 0.0,
       "attached": false
     },
     {
@@ -235,10 +246,10 @@
       "pid": 162607,
       "est_mb": 2700,
       "peak_vram_mb": 2140.0,
-      "elapsed_min": 145.5,
+      "elapsed_min": 252.0,
       "attached": false
     }
   ],
-  "pending_count": 24,
-  "updated_at": "2026-12-04T00:40:23.439218+00:00"
+  "pending_count": 23,
+  "updated_at": "2026-12-04T02:26:50.946341+00:00"
 }
