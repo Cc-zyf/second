@@ -72,6 +72,17 @@
       "val_dice": 66.3,
       "bcp_val_dice": 66.09,
       "delta_val_vs_bcp": 0.21
+    },
+    {
+      "channel": 4,
+      "method": "only_WFD_Skip",
+      "dataset": "BUSI",
+      "ratio": "20",
+      "elapsed_sec": 37306.9,
+      "peak_vram_mb": 2110.0,
+      "val_dice": 77.38,
+      "bcp_val_dice": 76.97,
+      "delta_val_vs_bcp": 0.41
     }
   ],
   "skipped": [
@@ -168,8 +179,8 @@
       "ratio": "20",
       "pid": 168779,
       "est_mb": 2500,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 14.5,
+      "peak_vram_mb": 1892.0,
+      "elapsed_min": 124.0,
       "attached": false
     },
     {
@@ -179,8 +190,8 @@
       "ratio": "20",
       "pid": 169229,
       "est_mb": 2400,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 13.2,
+      "peak_vram_mb": 1892.0,
+      "elapsed_min": 122.7,
       "attached": false
     },
     {
@@ -190,19 +201,19 @@
       "ratio": "20",
       "pid": 173500,
       "est_mb": 2800,
-      "peak_vram_mb": 1130.0,
-      "elapsed_min": 0.5,
+      "peak_vram_mb": 2708.0,
+      "elapsed_min": 110.0,
       "attached": false
     },
     {
       "channel": 4,
       "method": "only_WFD_Skip",
-      "dataset": "BUSI",
-      "ratio": "20",
-      "pid": 5570,
+      "dataset": "DDTI",
+      "ratio": "10",
+      "pid": 209920,
       "est_mb": 2700,
-      "peak_vram_mb": 2110.0,
-      "elapsed_min": 512.3,
+      "peak_vram_mb": 0.0,
+      "elapsed_min": 0.0,
       "attached": false
     },
     {
@@ -213,7 +224,7 @@
       "pid": 5870,
       "est_mb": 3500,
       "peak_vram_mb": 3438.0,
-      "elapsed_min": 511.5,
+      "elapsed_min": 621.0,
       "attached": false
     },
     {
@@ -223,11 +234,11 @@
       "ratio": "20",
       "pid": 162607,
       "est_mb": 2700,
-      "peak_vram_mb": 1260.0,
-      "elapsed_min": 33.0,
+      "peak_vram_mb": 2140.0,
+      "elapsed_min": 142.5,
       "attached": false
     }
   ],
-  "pending_count": 25,
-  "updated_at": "2026-12-03T22:47:49.072017+00:00"
+  "pending_count": 24,
+  "updated_at": "2026-12-04T00:37:20.972525+00:00"
 }
