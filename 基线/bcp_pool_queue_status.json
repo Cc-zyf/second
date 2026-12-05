@@ -50,6 +50,17 @@
       "val_dice": 84.61,
       "bcp_val_dice": 84.78,
       "delta_val_vs_bcp": -0.17
+    },
+    {
+      "channel": 4,
+      "method": "only_WFD_Skip",
+      "dataset": "DDTI",
+      "ratio": "20",
+      "elapsed_sec": 28595.6,
+      "peak_vram_mb": 2110.0,
+      "val_dice": 68.72,
+      "bcp_val_dice": 71.26,
+      "delta_val_vs_bcp": -2.54
     }
   ],
   "skipped": [
@@ -200,8 +211,49 @@
   ],
   "failed": [],
   "needs_review": [],
-  "cancelled_by_threshold": [],
-  "eliminated_methods": {},
+  "cancelled_by_threshold": [
+    {
+      "method": "only_WFD_Skip",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "trigger": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
+    },
+    {
+      "method": "only_WFD_Skip",
+      "dataset": "TN3K",
+      "ratio": "20",
+      "trigger": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
+    },
+    {
+      "method": "only_WFD_Skip",
+      "dataset": "BUSI-WHU",
+      "ratio": "10",
+      "trigger": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
+    },
+    {
+      "method": "only_WFD_Skip",
+      "dataset": "BUSI-WHU",
+      "ratio": "20",
+      "trigger": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
+    }
+  ],
+  "eliminated_methods": {
+    "only_WFD_Skip": {
+      "eliminated": true,
+      "completed_cells": 4,
+      "missing_cells": [],
+      "trigger": {
+        "dataset": "DDTI",
+        "ratio": "20",
+        "method_val_dice": 68.72,
+        "bcp_val_dice": 71.26,
+        "delta_val_vs_bcp": -2.54,
+        "drop_val_vs_bcp": 2.54,
+        "threshold_pct": 1.5
+      },
+      "reason": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
+    }
+  },
   "passed_methods": {},
   "incomplete_methods": {},
   "running": [
@@ -213,7 +265,7 @@
       "pid": 156875,
       "est_mb": 2500,
       "peak_vram_mb": 1134.0,
-      "elapsed_min": 3.3,
+      "elapsed_min": 24.6,
       "attached": false
     },
     {
@@ -224,7 +276,7 @@
       "pid": 157427,
       "est_mb": 2400,
       "peak_vram_mb": 1134.0,
-      "elapsed_min": 2.0,
+      "elapsed_min": 23.3,
       "attached": false
     },
     {
@@ -235,18 +287,7 @@
       "pid": 6921,
       "est_mb": 2800,
       "peak_vram_mb": 2708.0,
-      "elapsed_min": 457.8,
-      "attached": false
-    },
-    {
-      "channel": 4,
-      "method": "only_WFD_Skip",
-      "dataset": "DDTI",
-      "ratio": "20",
-      "pid": 7219,
-      "est_mb": 2700,
-      "peak_vram_mb": 2110.0,
-      "elapsed_min": 457.1,
+      "elapsed_min": 479.1,
       "attached": false
     },
     {
@@ -257,7 +298,7 @@
       "pid": 7509,
       "est_mb": 3500,
       "peak_vram_mb": 3438.0,
-      "elapsed_min": 456.3,
+      "elapsed_min": 477.6,
       "attached": false
     },
     {
@@ -268,10 +309,10 @@
       "pid": 7902,
       "est_mb": 2700,
       "peak_vram_mb": 2140.0,
-      "elapsed_min": 455.5,
+      "elapsed_min": 476.8,
       "attached": false
     }
   ],
-  "pending_count": 16,
-  "updated_at": "2026-12-05T07:44:17.705263+00:00"
+  "pending_count": 12,
+  "updated_at": "2026-12-05T08:05:35.697446+00:00"
 }
