@@ -72,6 +72,17 @@
       "val_dice": 75.35,
       "bcp_val_dice": 71.89,
       "delta_val_vs_bcp": 3.46
+    },
+    {
+      "channel": 3,
+      "method": "only_FeatDrop",
+      "dataset": "TN3K",
+      "ratio": "10",
+      "elapsed_sec": 33990.4,
+      "peak_vram_mb": 2708.0,
+      "val_dice": 72.2,
+      "bcp_val_dice": 71.89,
+      "delta_val_vs_bcp": 0.31
     }
   ],
   "skipped": [
@@ -276,7 +287,7 @@
       "pid": 156875,
       "est_mb": 2500,
       "peak_vram_mb": 1892.0,
-      "elapsed_min": 91.5,
+      "elapsed_min": 112.7,
       "attached": false
     },
     {
@@ -287,18 +298,18 @@
       "pid": 157427,
       "est_mb": 2400,
       "peak_vram_mb": 1892.0,
-      "elapsed_min": 90.3,
+      "elapsed_min": 111.5,
       "attached": false
     },
     {
       "channel": 3,
       "method": "only_FeatDrop",
       "dataset": "TN3K",
-      "ratio": "10",
-      "pid": 6921,
+      "ratio": "20",
+      "pid": 193049,
       "est_mb": 2800,
-      "peak_vram_mb": 2708.0,
-      "elapsed_min": 546.1,
+      "peak_vram_mb": 1130.0,
+      "elapsed_min": 0.8,
       "attached": false
     },
     {
@@ -309,7 +320,7 @@
       "pid": 7509,
       "est_mb": 3500,
       "peak_vram_mb": 3438.0,
-      "elapsed_min": 544.5,
+      "elapsed_min": 565.7,
       "attached": false
     },
     {
@@ -320,10 +331,10 @@
       "pid": 185739,
       "est_mb": 2700,
       "peak_vram_mb": 1260.0,
-      "elapsed_min": 2.3,
+      "elapsed_min": 23.5,
       "attached": false
     }
   ],
-  "pending_count": 11,
-  "updated_at": "2026-12-05T09:12:31.751096+00:00"
+  "pending_count": 10,
+  "updated_at": "2026-12-05T09:33:44.406942+00:00"
 }
