@@ -94,6 +94,28 @@
       "val_dice": 79.42,
       "bcp_val_dice": 76.97,
       "delta_val_vs_bcp": 2.45
+    },
+    {
+      "channel": 1,
+      "method": "only_WSP_Dual",
+      "dataset": "BUSI-WHU",
+      "ratio": "20",
+      "elapsed_sec": 23746.3,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 85.62,
+      "bcp_val_dice": 85.29,
+      "delta_val_vs_bcp": 0.33
+    },
+    {
+      "channel": 2,
+      "method": "ctrl_SpatialStrong",
+      "dataset": "BUSI-WHU",
+      "ratio": "20",
+      "elapsed_sec": 23776.1,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 85.21,
+      "bcp_val_dice": 85.29,
+      "delta_val_vs_bcp": -0.08
     }
   ],
   "skipped": [
@@ -287,31 +309,34 @@
       "reason": "[Val熔断] DDTI 20%: val=68.72% vs BCP val=71.26% (Δval=-2.54%, 低于基线 2.54% > 1.50%)"
     }
   },
-  "passed_methods": {},
+  "passed_methods": {
+    "only_WSP_Dual": {
+      "mean_delta_val": 1.77,
+      "worst": {
+        "dataset": "BUSI-WHU",
+        "ratio": "20",
+        "method_val_dice": 85.62,
+        "bcp_val_dice": 85.29,
+        "delta_val_vs_bcp": 0.33,
+        "drop_val_vs_bcp": -0.33,
+        "threshold_pct": 1.0
+      }
+    },
+    "ctrl_SpatialStrong": {
+      "mean_delta_val": 2.34,
+      "worst": {
+        "dataset": "BUSI-WHU",
+        "ratio": "10",
+        "method_val_dice": 84.61,
+        "bcp_val_dice": 84.78,
+        "delta_val_vs_bcp": -0.17,
+        "drop_val_vs_bcp": 0.17,
+        "threshold_pct": 1.0
+      }
+    }
+  },
   "incomplete_methods": {},
   "running": [
-    {
-      "channel": 1,
-      "method": "only_WSP_Dual",
-      "dataset": "BUSI-WHU",
-      "ratio": "20",
-      "pid": 156875,
-      "est_mb": 2500,
-      "peak_vram_mb": 1892.0,
-      "elapsed_min": 267.8,
-      "attached": false
-    },
-    {
-      "channel": 2,
-      "method": "ctrl_SpatialStrong",
-      "dataset": "BUSI-WHU",
-      "ratio": "20",
-      "pid": 157427,
-      "est_mb": 2400,
-      "peak_vram_mb": 1892.0,
-      "elapsed_min": 266.5,
-      "attached": false
-    },
     {
       "channel": 3,
       "method": "only_FeatDrop",
@@ -320,7 +345,7 @@
       "pid": 193049,
       "est_mb": 2800,
       "peak_vram_mb": 2708.0,
-      "elapsed_min": 155.8,
+      "elapsed_min": 286.6,
       "attached": false
     },
     {
@@ -330,8 +355,8 @@
       "ratio": "10",
       "pid": 241995,
       "est_mb": 3500,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 2.5,
+      "peak_vram_mb": 3438.0,
+      "elapsed_min": 133.3,
       "attached": false
     },
     {
@@ -342,10 +367,10 @@
       "pid": 185739,
       "est_mb": 2700,
       "peak_vram_mb": 2140.0,
-      "elapsed_min": 178.5,
+      "elapsed_min": 309.3,
       "attached": false
     }
   ],
   "pending_count": 9,
-  "updated_at": "2026-12-05T12:08:45.655846+00:00"
+  "updated_at": "2026-12-05T14:19:32.438841+00:00"
 }
