@@ -116,6 +116,17 @@
       "val_dice": 85.21,
       "bcp_val_dice": 85.29,
       "delta_val_vs_bcp": -0.08
+    },
+    {
+      "channel": 6,
+      "method": "only_DACR_Head",
+      "dataset": "TN3K",
+      "ratio": "20",
+      "elapsed_sec": 26551.4,
+      "peak_vram_mb": 2140.0,
+      "val_dice": 77.4,
+      "bcp_val_dice": 75.57,
+      "delta_val_vs_bcp": 1.83
     }
   ],
   "skipped": [
@@ -345,7 +356,7 @@
       "pid": 193049,
       "est_mb": 2800,
       "peak_vram_mb": 2708.0,
-      "elapsed_min": 286.6,
+      "elapsed_min": 420.3,
       "attached": false
     },
     {
@@ -356,21 +367,21 @@
       "pid": 241995,
       "est_mb": 3500,
       "peak_vram_mb": 3438.0,
-      "elapsed_min": 133.3,
+      "elapsed_min": 267.0,
       "attached": false
     },
     {
       "channel": 6,
       "method": "only_DACR_Head",
-      "dataset": "TN3K",
-      "ratio": "20",
-      "pid": 185739,
+      "dataset": "BUSI-WHU",
+      "ratio": "10",
+      "pid": 324017,
       "est_mb": 2700,
-      "peak_vram_mb": 2140.0,
-      "elapsed_min": 309.3,
+      "peak_vram_mb": 1260.0,
+      "elapsed_min": 0.5,
       "attached": false
     }
   ],
-  "pending_count": 9,
-  "updated_at": "2026-12-05T14:19:32.438841+00:00"
+  "pending_count": 8,
+  "updated_at": "2026-12-05T16:33:17.075719+00:00"
 }
