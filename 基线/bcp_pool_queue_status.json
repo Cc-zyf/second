@@ -28,7 +28,19 @@
     "only_DACR_Head"
   ],
   "total_jobs": 48,
-  "completed": [],
+  "completed": [
+    {
+      "channel": 1,
+      "method": "only_WSP_Dual",
+      "dataset": "BUSI-WHU",
+      "ratio": "10",
+      "elapsed_sec": 27362.5,
+      "peak_vram_mb": 1892.0,
+      "val_dice": 85.34,
+      "bcp_val_dice": 84.78,
+      "delta_val_vs_bcp": 0.56
+    }
+  ],
   "skipped": [
     {
       "channel": 1,
@@ -186,11 +198,11 @@
       "channel": 1,
       "method": "only_WSP_Dual",
       "dataset": "BUSI-WHU",
-      "ratio": "10",
-      "pid": 6203,
+      "ratio": "20",
+      "pid": 156875,
       "est_mb": 2500,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 6.1,
+      "peak_vram_mb": 1130.0,
+      "elapsed_min": 0.3,
       "attached": false
     },
     {
@@ -200,8 +212,8 @@
       "ratio": "10",
       "pid": 6614,
       "est_mb": 2400,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 5.3,
+      "peak_vram_mb": 1892.0,
+      "elapsed_min": 455.5,
       "attached": false
     },
     {
@@ -211,8 +223,8 @@
       "ratio": "10",
       "pid": 6921,
       "est_mb": 2800,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 4.6,
+      "peak_vram_mb": 2708.0,
+      "elapsed_min": 454.8,
       "attached": false
     },
     {
@@ -222,8 +234,8 @@
       "ratio": "20",
       "pid": 7219,
       "est_mb": 2700,
-      "peak_vram_mb": 1276.0,
-      "elapsed_min": 3.8,
+      "peak_vram_mb": 2110.0,
+      "elapsed_min": 454.0,
       "attached": false
     },
     {
@@ -233,8 +245,8 @@
       "ratio": "20",
       "pid": 7509,
       "est_mb": 3500,
-      "peak_vram_mb": 1134.0,
-      "elapsed_min": 3.0,
+      "peak_vram_mb": 3438.0,
+      "elapsed_min": 453.3,
       "attached": false
     },
     {
@@ -244,11 +256,11 @@
       "ratio": "10",
       "pid": 7902,
       "est_mb": 2700,
-      "peak_vram_mb": 1260.0,
-      "elapsed_min": 2.3,
+      "peak_vram_mb": 2140.0,
+      "elapsed_min": 452.5,
       "attached": false
     }
   ],
-  "pending_count": 18,
-  "updated_at": "2026-12-05T00:11:02.108926+00:00"
+  "pending_count": 17,
+  "updated_at": "2026-12-05T07:41:15.164237+00:00"
 }
