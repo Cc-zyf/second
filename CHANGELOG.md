@@ -1,5 +1,6 @@
 # 变更日志 (`CHANGELOG.md`)
 
+- **2026-12-07 09:33:30 +0800** | colab auto-sync: update 2 file(s) (`\345\237\272\347\272\277/only_DualStrong/result/BUSI-WHU/20pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/BUSI-WHU/20pct/seed1337/seedfix-r1/test_metrics.json`)
 - **2026-12-07 09:30:25 +0800** | colab auto-sync: update 2 file(s) (`\345\237\272\347\272\277/only_DualStrong/result/BUSI-WHU/10pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/BUSI-WHU/10pct/seed1337/seedfix-r1/test_metrics.json`)
 - **2026-12-07 09:27:20 +0800** | colab auto-sync: update 2 file(s) (`\345\237\272\347\272\277/only_DualStrong/result/DDTI/20pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/DDTI/20pct/seed1337/seedfix-r1/test_metrics.json`)
 - **2026-12-07 07:16:41 +0800** | colab auto-sync: update 1 file(s) (`\345\237\272\347\272\277/only_FeatDrop/result/BUSI-WHU/20pct/seed1337/seedfix-r1/config.json`)
