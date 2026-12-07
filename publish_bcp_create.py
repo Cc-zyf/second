@@ -77,6 +77,10 @@ METHODS = {
     "only_WFD_Skip":      {"batch": "第二批 #8",   "order": 11, "desc": "小波频空解耦跳连注意力块（零初始化残差）"},
     "only_DualStrong":    {"batch": "第二批 #5",   "order": 12, "desc": "异质双强视图协同一致性"},
     "only_DC_UNet":       {"batch": "第二批 #9",   "order": 13, "desc": "结构隔离双路径凸组合网络"},
+    "combo_FreqAmp_Mix": {"batch": "第三点 #3", "order": 18, "desc": "组合基线 + 单流低频振幅混合"},
+    "combo_StripCtx_Bot": {"batch": "第三点 #2", "order": 17, "desc": "组合基线 + 瓶颈零初始化条带上下文块"},
+    "combo_SDM_Rect": {"batch": "第三点 #1", "order": 16, "desc": "组合基线 + 几何距离冲突伪标签校正"},
+    "combo_SDM_AuxOnly": {"batch": "第三点消融", "order": 15, "desc": "组合基线 + 几何距离分支（仅多任务监督）"},
     "combo_DualStrong_DACR": {"batch": "组合验证 #1", "order": 14, "desc": "DualStrong(#5) + DACR_Head(#7) 二合一组合"},
 }
 

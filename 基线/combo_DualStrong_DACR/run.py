@@ -17,6 +17,7 @@ import logging
 import os
 import random
 import re
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -32,6 +33,61 @@ RESULT_ROOT = SANDBOX_DIR / "result"
 PROJECT = SANDBOX_DIR.parents[1]
 DATA = PROJECT / "数据集" / "当前"
 SPLITS = PROJECT / "semi_supervised_splits"
+DRIVE_ROOT = Path("/content/drive/MyDrive")
+DRIVE_RESUME_ROOT = Path(os.environ.get("BCP_RESUME_DRIVE_ROOT", str(DRIVE_ROOT / "BCP_second/resume_backup")))
+DRIVE_BACKUP_ROOT = Path(os.environ.get("BCP_RESULTS_BACKUP_ROOT", str(DRIVE_ROOT / "BCP_second/results_backup")))
+
+
+def _atomic_copy(src: Path, dst: Path):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".tmp")
+    shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
+
+
+def _ckpt_iter(ckpt_path: Path) -> int:
+    if not ckpt_path.is_file():
+        return -1
+    try:
+        try:
+            ck = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
+        except TypeError:
+            ck = torch.load(str(ckpt_path), map_location="cpu")
+        if isinstance(ck, dict) and "iter_num" in ck:
+            return int(ck["iter_num"])
+    except Exception:
+        return -1
+    return -1
+
+
+def restore_resume_from_drive(drv_dir: Path, out_dir: Path, pre_dir: Path, self_dir: Path):
+    if drv_dir is None or not drv_dir.is_dir():
+        return
+    if (drv_dir / "train.log").is_file() and not (out_dir / "train.log").is_file():
+        _atomic_copy(drv_dir / "train.log", out_dir / "train.log")
+
+    drv_pre = drv_dir / "pre_train"
+    if drv_pre.is_dir():
+        if (drv_pre / "unet_best_model.pth").is_file() and not (pre_dir / "unet_best_model.pth").is_file():
+            _atomic_copy(drv_pre / "unet_best_model.pth", pre_dir / "unet_best_model.pth")
+        if (drv_pre / ".pre_done").is_file() and not (pre_dir / ".pre_done").is_file():
+            _atomic_copy(drv_pre / ".pre_done", pre_dir / ".pre_done")
+        if _ckpt_iter(drv_pre / "resume_latest.pth") > _ckpt_iter(pre_dir / "resume_latest.pth"):
+            _atomic_copy(drv_pre / "resume_latest.pth", pre_dir / "resume_latest.pth")
+
+    drv_self = drv_dir / "self_train"
+    if drv_self.is_dir():
+        if _ckpt_iter(drv_self / "resume_latest.pth") > _ckpt_iter(self_dir / "resume_latest.pth"):
+            _atomic_copy(drv_self / "resume_latest.pth", self_dir / "resume_latest.pth")
+            if (drv_dir / "train.log").is_file():
+                _atomic_copy(drv_dir / "train.log", out_dir / "train.log")
+            for fn in ("unet_best_model.pth", "best_val.txt"):
+                if (drv_self / fn).is_file():
+                    _atomic_copy(drv_self / fn, self_dir / fn)
+        else:
+            for fn in ("unet_best_model.pth", "best_val.txt"):
+                if (drv_self / fn).is_file() and not (self_dir / fn).is_file():
+                    _atomic_copy(drv_self / fn, self_dir / fn)
 
 sys.path.insert(0, str(PROJECT))
 
@@ -237,6 +293,7 @@ def main():
     ap.add_argument("--pre_iters", type=int, default=10000)
     ap.add_argument("--iters", type=int, default=30000)
     ap.add_argument("--val_interval", type=int, default=200)
+    ap.add_argument("--resume_interval", type=int, default=2000)
     ap.add_argument("--batch", type=int, default=24)
     ap.add_argument("--labeled_bs", type=int, default=12)
     ap.add_argument("--lr", type=float, default=0.01)
@@ -272,6 +329,14 @@ def main():
     pre_dir, self_dir = out_dir / "pre_train", out_dir / "self_train"
     for d in (pre_dir, self_dir):
         d.mkdir(parents=True, exist_ok=True)
+    use_drv_res = ("BCP_RESUME_DRIVE_ROOT" in os.environ) or DRIVE_ROOT.is_dir()
+    drv_res_dir = (
+        DRIVE_RESUME_ROOT / "combo_DualStrong_DACR" / args.dataset / f"{args.ratio}pct" / f"seed{args.seed}" / args.tag
+        if use_drv_res else None
+    )
+    drv_res_dir_str = str(drv_res_dir) if drv_res_dir is not None else ""
+    if drv_res_dir is not None:
+        restore_resume_from_drive(drv_res_dir, out_dir, pre_dir, self_dir)
 
     os.environ["SEMI_CFG"] = json.dumps({
         "root": str(DATA / args.dataset),
@@ -301,6 +366,8 @@ def main():
         "--labelnum", str(n_labeled),
         "--seed", str(args.seed),
         "--gpu", "0",
+        "--resume_interval", str(args.resume_interval),
+        "--resume_drive_dir", drv_res_dir_str,
     ]
     T = __import__("ACDC_BCP_train")
     install_deterministic_dataloader(T, args.seed)
@@ -364,10 +431,25 @@ def main():
     t0 = time.time()
 
     T.pre_snapshot_path = str(pre_dir)
-    T.pre_train(T.args, str(pre_dir))
     pre_ckpt = pre_dir / "unet_best_model.pth"
-    if not pre_ckpt.is_file():
-        raise FileNotFoundError(f"Pre-train best checkpoint missing: {pre_ckpt}")
+    if (pre_dir / ".pre_done").is_file() and pre_ckpt.is_file():
+        logging.info("[RESUME] pre_train already completed (.pre_done found); skipping to self_train")
+    else:
+        T.pre_train(T.args, str(pre_dir))
+        if not pre_ckpt.is_file():
+            raise FileNotFoundError(f"Pre-train best checkpoint missing: {pre_ckpt}")
+        (pre_dir / ".pre_done").write_text("ok\n", encoding="utf-8")
+        if (pre_dir / "resume_latest.pth").is_file():
+            (pre_dir / "resume_latest.pth").unlink()
+        if drv_res_dir is not None:
+            try:
+                _atomic_copy(pre_ckpt, drv_res_dir / "pre_train/unet_best_model.pth")
+                _atomic_copy(pre_dir / ".pre_done", drv_res_dir / "pre_train/.pre_done")
+                drv_pre_res = drv_res_dir / "pre_train/resume_latest.pth"
+                if drv_pre_res.is_file():
+                    drv_pre_res.unlink()
+            except Exception as exc:
+                logging.warning("[RESUME] Failed to mirror pre_done to Drive: %s", exc)
     logging.info("pre-training finished, start self-training")
     T.self_train(T.args, str(pre_dir), str(self_dir))
     logging.info("self-training finished")
@@ -388,6 +470,14 @@ def main():
     torch.cuda.empty_cache()
 
     best_val_dice = export_training_curves("combo_DualStrong_DACR", args.dataset, args.ratio, out_dir)
+    best_val_file = self_dir / "best_val.txt"
+    if best_val_file.is_file():
+        try:
+            bv_txt = float(best_val_file.read_text(encoding="utf-8").strip())
+            if best_val_dice is None or bv_txt > best_val_dice:
+                best_val_dice = bv_txt
+        except Exception:
+            pass
     keep_rel, ckpt_mb, pruned_cnt = prune_checkpoints(out_dir)
     prof = profile_model(UNet_2d, device)
 
@@ -434,6 +524,20 @@ def main():
     }
     (out_dir / "run_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (out_dir / ".done").write_text("ok\n", encoding="utf-8")
+    if ("BCP_RESULTS_BACKUP_ROOT" in os.environ) or DRIVE_ROOT.is_dir():
+        try:
+            dst_cell = DRIVE_BACKUP_ROOT / "基线" / "combo_DualStrong_DACR" / "result" / args.dataset / f"{args.ratio}pct" / f"seed{args.seed}" / args.tag
+            dst_cell.mkdir(parents=True, exist_ok=True)
+            for fn in ("config.json", "test_metrics.json", "run_summary.json", "training_curve.csv", "training_curve.png"):
+                if (out_dir / fn).is_file():
+                    _atomic_copy(out_dir / fn, dst_cell / fn)
+            if (self_dir / "unet_best_model.pth").is_file():
+                _atomic_copy(self_dir / "unet_best_model.pth", dst_cell / "self_train/unet_best_model.pth")
+            _atomic_copy(out_dir / ".done", dst_cell / ".done")
+        except Exception as exc:
+            logging.warning("[RESUME] Immediate Drive results_backup warning: %s", exc)
+    if drv_res_dir is not None and drv_res_dir.is_dir():
+        shutil.rmtree(drv_res_dir, ignore_errors=True)
     logging.info(
         "ALL DONE %s %s %s%% -> val_dice=%s test_dice=%.6f iou=%.6f hd95=%.2f params=%.4fM",
         "combo_DualStrong_DACR", args.dataset, args.ratio, str(best_val_dice), test_dice, test_iou, test_hd95, prof["params_inference_M"],

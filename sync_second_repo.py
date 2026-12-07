@@ -68,6 +68,10 @@ SANDBOX_DESCS = {
     "only_WFD_Skip": "第二批 #8 · 小波频空解耦跳连注意力块",
     "only_DualStrong": "第二批 #5 · 异质双强视图协同",
     "only_DC_UNet": "第二批 #9 · 结构隔离双路径凸组合网络",
+    "combo_FreqAmp_Mix": "第三点候选 #3 · 组合基线 + 单流低频振幅跨图混合",
+    "combo_StripCtx_Bot": "第三点候选 #2 · 组合基线 + 瓶颈零初始化多方向条带上下文",
+    "combo_SDM_Rect": "第三点候选 #1 · 组合基线 + 几何距离冲突伪标签校正",
+    "combo_SDM_AuxOnly": "第三点消融 · 组合基线 + 几何距离分支（仅多任务监督）",
     "combo_DualStrong_DACR": "组合基线 · DualStrong(#5) + DACR_Head(#7)",
 }
 
@@ -136,7 +140,7 @@ def collect_allowlist():
     # Top-level README, manifest, requirements, publisher, sync script
     if (SRC_ROOT / "SECOND_REPO_README.md").is_file():
         items.append((SRC_ROOT / "SECOND_REPO_README.md", "README.md"))
-    for fn in ("BCP_Colab_Runner.ipynb", "colab_github_sync.py", "requirements.txt", "SPLIT_MANIFEST.json", "publish_bcp_create.py", "sync_second_repo.py"):
+    for fn in ("requirements.txt", "SPLIT_MANIFEST.json", "publish_bcp_create.py", "sync_second_repo.py"):
         p = SRC_ROOT / fn
         if p.is_file() and p.stat().st_size <= MAX_SINGLE_FILE_BYTES:
             items.append((p, fn))
@@ -258,7 +262,7 @@ def generate_live_status_md() -> str:
         "only_MLSD", "only_CFAF", "only_FSPC", "DC_UNet",
         "only_ConfMixSup", "ctrl_SpatialStrong", "only_WSP_Dual",
         "only_HIP_BCP", "only_UMS_BCP", "only_DACR_Head",
-        "only_FeatDrop", "only_WFD_Skip", "only_DualStrong", "only_DC_UNet", "combo_DualStrong_DACR",
+        "only_FeatDrop", "only_WFD_Skip", "only_DualStrong", "only_DC_UNet", "combo_FreqAmp_Mix", "combo_StripCtx_Bot", "combo_SDM_Rect", "combo_SDM_AuxOnly", "combo_DualStrong_DACR",
     ]
 
     cell_rows = []
@@ -432,8 +436,7 @@ def sync_mirror(items):
     ensure_repo_initialized()
     (REPO_DIR / ".gitignore").write_text(GITIGNORE_TEXT, encoding="utf-8")
 
-    protected_roots = {".gitignore", "LIVE_STATUS.md", "CHANGELOG.md", "README.md", "BCP_Colab_Runner.ipynb", "colab_github_sync.py", "requirements.txt", "SPLIT_MANIFEST.json"}
-    desired_rels = {rel for _, rel in items} | protected_roots
+    desired_rels = {rel for _, rel in items} | {".gitignore", "LIVE_STATUS.md", "CHANGELOG.md"}
 
     # Remove stale files no longer in allowlist
     removed = 0

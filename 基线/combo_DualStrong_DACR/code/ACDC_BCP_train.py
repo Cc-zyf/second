@@ -53,6 +53,8 @@ parser.add_argument('--consistency_rampup', type=float, default=200.0, help='con
 parser.add_argument('--magnitude', type=float,  default='6.0', help='magnitude')
 parser.add_argument('--s_param', type=int,  default=6, help='multinum of random masks')
 parser.add_argument('--val_interval', type=int, default=200, help='validation interval')
+parser.add_argument('--resume_interval', type=int, default=2000, help='save crash-safe resume checkpoint every N iters')
+parser.add_argument('--resume_drive_dir', type=str, default='', help='optional Google Drive mirror dir for resume checkpoints')
 
 args = parser.parse_args()
 
@@ -194,6 +196,76 @@ def patients_to_slices(dataset, patiens_num):
         print("Error")
     return ref_dict[str(patiens_num)]
 
+def _atomic_torch_save(obj, dst_path):
+    tmp_path = str(dst_path) + ".tmp"
+    torch.save(obj, tmp_path)
+    os.replace(tmp_path, str(dst_path))
+
+
+def _atomic_copy_file(src_path, dst_path):
+    os.makedirs(os.path.dirname(str(dst_path)), exist_ok=True)
+    tmp_path = str(dst_path) + ".tmp"
+    shutil.copy2(str(src_path), tmp_path)
+    os.replace(tmp_path, str(dst_path))
+
+
+def _torch_load_full(path, map_location="cpu"):
+    try:
+        return torch.load(str(path), map_location=map_location, weights_only=False)
+    except TypeError:
+        return torch.load(str(path), map_location=map_location)
+
+
+def _capture_rng_state():
+    state = {
+        "py": random.getstate(),
+        "np": np.random.get_state(),
+        "torch": torch.get_rng_state(),
+    }
+    if torch.cuda.is_available():
+        state["cuda"] = torch.cuda.get_rng_state()
+    return state
+
+
+def _restore_rng_state(ckpt):
+    try:
+        if "py" in ckpt:
+            random.setstate(ckpt["py"])
+        if "np" in ckpt:
+            np.random.set_state(ckpt["np"])
+        if "torch" in ckpt:
+            t_rng = ckpt["torch"]
+            if torch.is_tensor(t_rng):
+                t_rng = t_rng.detach().cpu().to(torch.uint8)
+            torch.set_rng_state(t_rng)
+        if torch.cuda.is_available() and "cuda" in ckpt:
+            c_rng = ckpt["cuda"]
+            if torch.is_tensor(c_rng):
+                c_rng = c_rng.detach().cpu().to(torch.uint8)
+            torch.cuda.set_rng_state(c_rng)
+    except Exception as exc:
+        logging.warning("[RESUME] Failed to restore RNG state (%s); continuing with current RNG", exc)
+
+
+def _mirror_resume_files(snapshot_path, drive_dir, stage):
+    if not drive_dir:
+        return
+    if drive_dir.startswith("/content/drive/") and not os.path.isdir("/content/drive/MyDrive"):
+        return
+    try:
+        drv_stage = os.path.join(drive_dir, stage)
+        os.makedirs(drv_stage, exist_ok=True)
+        for fn in ("resume_latest.pth", "unet_best_model.pth", "best_val.txt"):
+            sf = os.path.join(snapshot_path, fn)
+            if os.path.isfile(sf):
+                _atomic_copy_file(sf, os.path.join(drv_stage, fn))
+        tlog = os.path.join(os.path.dirname(os.path.abspath(snapshot_path)), "train.log")
+        if os.path.isfile(tlog):
+            _atomic_copy_file(tlog, os.path.join(drive_dir, "train.log"))
+    except Exception as exc:
+        logging.warning("[RESUME] Drive mirror warning (%s): %s", stage, exc)
+
+
 def pre_train(args, snapshot_path):
     base_lr = args.base_lr
     num_classes = args.num_classes
@@ -233,11 +305,23 @@ def pre_train(args, snapshot_path):
     model.train()
 
     iter_num = 0
-    max_epoch = max_iterations // len(trainloader) + 1
     best_performance = -1.0
     best_hd = 100
+    resume_path = os.path.join(snapshot_path, 'resume_latest.pth')
+    if os.path.isfile(resume_path):
+        ckpt = _torch_load_full(resume_path, map_location='cuda' if torch.cuda.is_available() else 'cpu')
+        model.load_state_dict(ckpt['net'])
+        optimizer.load_state_dict(ckpt['opt'])
+        iter_num = int(ckpt.get('iter_num', 0))
+        best_performance = float(ckpt.get('best_performance', -1.0))
+        _restore_rng_state(ckpt)
+        logging.info('[RESUME pre_train] resumed from iter=%d/%d best_val=%.4f', iter_num, max_iterations, best_performance)
+    max_epoch = max(1, (max_iterations - iter_num) // len(trainloader) + 2)
     iterator = tqdm(range(max_epoch), ncols=70)
     for _ in iterator:
+        if iter_num >= max_iterations:
+            iterator.close()
+            break
         for _, sampled_batch in enumerate(trainloader):
             volume_batch, label_batch = sampled_batch['image'], sampled_batch['label']
             volume_batch, label_batch = volume_batch.cuda(), label_batch.cuda()
@@ -298,6 +382,16 @@ def pre_train(args, snapshot_path):
                 logging.info('iteration %d : mean_dice : %f' % (iter_num, performance))
                 model.train()
 
+            if getattr(args, 'resume_interval', 0) > 0 and iter_num > 0 and (iter_num % args.resume_interval == 0) and iter_num < max_iterations:
+                _atomic_torch_save({
+                    'iter_num': iter_num,
+                    'best_performance': best_performance,
+                    'net': model.state_dict(),
+                    'opt': optimizer.state_dict(),
+                    **_capture_rng_state(),
+                }, os.path.join(snapshot_path, 'resume_latest.pth'))
+                _mirror_resume_files(snapshot_path, getattr(args, 'resume_drive_dir', ''), 'pre_train')
+
             if iter_num >= max_iterations:
                 break
         if iter_num >= max_iterations:
@@ -351,11 +445,26 @@ def self_train(args ,pre_snapshot_path, snapshot_path):
     dual_strong = HeterogeneousDualStrongPerturb().cuda()
 
     iter_num = 0
-    max_epoch = max_iterations // len(trainloader) + 1
     best_performance = -1.0
     best_hd = 100
+    resume_path = os.path.join(snapshot_path, 'resume_latest.pth')
+    if os.path.isfile(resume_path):
+        ckpt = _torch_load_full(resume_path, map_location='cuda' if torch.cuda.is_available() else 'cpu')
+        model.load_state_dict(ckpt['net'])
+        ema_model.load_state_dict(ckpt['ema'])
+        optimizer.load_state_dict(ckpt['opt'])
+        iter_num = int(ckpt.get('iter_num', 0))
+        best_performance = float(ckpt.get('best_performance', -1.0))
+        _restore_rng_state(ckpt)
+        if 'sdm_stats' in ckpt and 'sdm_stats' in locals():
+            sdm_stats.update(ckpt['sdm_stats'])
+        logging.info('[RESUME self_train] resumed from iter=%d/%d best_val=%.4f', iter_num, max_iterations, best_performance)
+    max_epoch = max(1, (max_iterations - iter_num) // len(trainloader) + 2)
     iterator = tqdm(range(max_epoch), ncols=70)
     for _ in iterator:
+        if iter_num >= max_iterations:
+            iterator.close()
+            break
         for _, sampled_batch in enumerate(trainloader):
             volume_batch, label_batch = sampled_batch['image'], sampled_batch['label']
             volume_batch, label_batch = volume_batch.cuda(), label_batch.cuda()
@@ -442,9 +551,28 @@ def self_train(args ,pre_snapshot_path, snapshot_path):
                     save_best_path = os.path.join(snapshot_path,'{}_best_model.pth'.format(args.model))
                     torch.save(model.state_dict(), save_mode_path)
                     torch.save(model.state_dict(), save_best_path)
+                    with open(os.path.join(snapshot_path, 'best_val.txt'), 'w', encoding='utf-8') as bf:
+                        bf.write(f'{best_performance:.6f}\n')
 
                 logging.info('iteration %d : mean_dice : %f' % (iter_num, performance))
                 model.train()
+
+            if getattr(args, 'resume_interval', 0) > 0 and iter_num > 0 and (iter_num % args.resume_interval == 0) and iter_num < max_iterations:
+                _rstate = {
+                    'iter_num': iter_num,
+                    'best_performance': best_performance,
+                    'net': model.state_dict(),
+                    'ema': ema_model.state_dict(),
+                    'opt': optimizer.state_dict(),
+                    **_capture_rng_state(),
+                }
+                if 'sdm_stats' in locals():
+                    _rstate['sdm_stats'] = dict(sdm_stats)
+                _atomic_torch_save(_rstate, os.path.join(snapshot_path, 'resume_latest.pth'))
+                if best_performance >= 0:
+                    with open(os.path.join(snapshot_path, 'best_val.txt'), 'w', encoding='utf-8') as bf:
+                        bf.write(f'{best_performance:.6f}\n')
+                _mirror_resume_files(snapshot_path, getattr(args, 'resume_drive_dir', ''), 'self_train')
 
             if iter_num >= max_iterations:
                 break
