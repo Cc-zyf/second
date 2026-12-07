@@ -1,5 +1,6 @@
 # 变更日志 (`CHANGELOG.md`)
 
+- **2026-12-07 11:31:16 +0800** | colab auto-sync: update 1 file(s) (`\345\237\272\347\272\277/combo_DualStrong_DACR/result/BUSI/20pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-07 11:28:03 +0800** | colab auto-sync: update 1 file(s) (`\345\237\272\347\272\277/combo_DualStrong_DACR/result/BUSI/10pct/seed1337/seedfix-r1/config.json`)
 - **2026-12-07 11:13:43 +0800** | colab auto-sync: update 36 file(s) (`publish_bcp_create.py, sync_second_repo.py, tools/diagnose_dualstrong_10pct.py, \345\237\272\347\272\277/combo_DualStrong_DACR/README.md, \345\237\272\347\272\277/combo_DualStrong_DACR/code/ACDC_BCP_train.py, \345\237\272\347\272\277/combo_DualStrong_DACR/code/KDE_demo.py, \345\237\272\347\272\277/combo_DualStrong_DACR/code/LA_BCP_train.py, \345\237\272\347\272\277/combo_DualStrong_DACR/code/dataloaders/acdc_data_processing.py 等 36 项`)
 - **2026-12-07 10:03:54 +0800** | colab auto-sync: update 4 file(s) (`\345\237\272\347\272\277/only_DualStrong/result/TN3K/10pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/TN3K/10pct/seed1337/seedfix-r1/test_metrics.json, \345\237\272\347\272\277/only_DualStrong/result/TN3K/20pct/seed1337/seedfix-r1/run_summary.json, \345\237\272\347\272\277/only_DualStrong/result/TN3K/20pct/seed1337/seedfix-r1/test_metrics.json`)
