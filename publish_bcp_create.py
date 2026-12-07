@@ -12,7 +12,7 @@
       6. only_DACR_Head      多尺度空洞上下文零初始化范围修正头（aux=0）
       7. only_FeatDrop       共享解码器瓶颈特征双掩码扰动（干净→扰动单向约束）
       8. only_WFD_Skip       小波频空解耦跳连注意力块（零初始化残差）
-      9. only_DualStrong     频空异质双强流协同一致性
+      9. only_DualStrong     异质双强视图协同一致性
      10. only_DC_UNet        结构隔离双路径凸组合网络
 
 核心原则：
@@ -75,8 +75,9 @@ METHODS = {
     "only_DACR_Head":     {"batch": "第二批 #7",   "order": 9,  "desc": "多尺度空洞上下文零初始化范围修正头（aux=0）"},
     "only_FeatDrop":      {"batch": "第二批 #6",   "order": 10, "desc": "共享解码器瓶颈特征双掩码扰动（单向一致性）"},
     "only_WFD_Skip":      {"batch": "第二批 #8",   "order": 11, "desc": "小波频空解耦跳连注意力块（零初始化残差）"},
-    "only_DualStrong":    {"batch": "第二批 #5",   "order": 12, "desc": "频空异质双强流协同一致性"},
+    "only_DualStrong":    {"batch": "第二批 #5",   "order": 12, "desc": "异质双强视图协同一致性"},
     "only_DC_UNet":       {"batch": "第二批 #9",   "order": 13, "desc": "结构隔离双路径凸组合网络"},
+    "combo_DualStrong_DACR": {"batch": "组合验证 #1", "order": 14, "desc": "DualStrong(#5) + DACR_Head(#7) 二合一组合"},
 }
 
 QUEUE_STATUS_B1 = SANDBOX_ROOT / "bcp_create_queue_status.json"

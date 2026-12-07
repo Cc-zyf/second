@@ -66,8 +66,9 @@ SANDBOX_DESCS = {
     "only_DACR_Head": "第二批 #7 · 多尺度空洞上下文零初始化修正头 (aux=0)",
     "only_FeatDrop": "第二批 #6 · 共享解码器瓶颈双掩码单向扰动",
     "only_WFD_Skip": "第二批 #8 · 小波频空解耦跳连注意力块",
-    "only_DualStrong": "第二批 #5 · 频空异质双强流协同",
+    "only_DualStrong": "第二批 #5 · 异质双强视图协同",
     "only_DC_UNet": "第二批 #9 · 结构隔离双路径凸组合网络",
+    "combo_DualStrong_DACR": "组合基线 · DualStrong(#5) + DACR_Head(#7)",
 }
 
 GITIGNORE_TEXT = """# Hard block weights, datasets, logs, caches, and oversized artifacts
@@ -257,7 +258,7 @@ def generate_live_status_md() -> str:
         "only_MLSD", "only_CFAF", "only_FSPC", "DC_UNet",
         "only_ConfMixSup", "ctrl_SpatialStrong", "only_WSP_Dual",
         "only_HIP_BCP", "only_UMS_BCP", "only_DACR_Head",
-        "only_FeatDrop", "only_WFD_Skip", "only_DualStrong", "only_DC_UNet",
+        "only_FeatDrop", "only_WFD_Skip", "only_DualStrong", "only_DC_UNet", "combo_DualStrong_DACR",
     ]
 
     cell_rows = []
