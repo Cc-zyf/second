@@ -1,0 +1,78 @@
+{
+  "method": "combo_SDM_Rect",
+  "innovation": "DualStrong + DACR + SDM Conflict Teacher Rectification",
+  "base": "BCP (CVPR 2023)",
+  "dataset": "BUSI",
+  "ratio": "10%",
+  "n_labeled": 52,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "val_interval": 200,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/content/bcp_work/semi_supervised_splits/BUSI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/run.py",
+        "sha256": "f460484d104c941a8de500c373b932d94c192d73f010c4e442fc70524ad5c1bc"
+      },
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/code/ACDC_BCP_train.py",
+        "sha256": "b999d10f4d8109f8982c091f91b636f5e38b429dfc0742dd5777bd40298a9896"
+      },
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/code/networks/unet.py",
+        "sha256": "8394cb06406c0d51230296a4c6be4f8e5af4b6e76e47431f227b9b22d684d837"
+      },
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/code/networks/modules_dual_strong.py",
+        "sha256": "553cbcc6347b8a08411ebdfeecb79491718618c01057f9b79ce0aa34bbd7b8a2"
+      },
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/code/networks/modules_dacr.py",
+        "sha256": "8d41defc6c28a94b84c69e0a64a37dcba3a47f213d7c4d9e2ee5cb11c93937c9"
+      },
+      {
+        "path": "/content/bcp_work/基线/combo_SDM_Rect/code/networks/modules_sdm.py",
+        "sha256": "d071a31853bacf6a47421df63520910ae9c8aa1c953f1f75235fc9ddf31d1b1c"
+      },
+      {
+        "path": "/content/bcp_work/semi/common.py",
+        "sha256": "c0ef61aabd19b36a22a2064e6f031d91105ee9412f3ec0a43bf976110b18f068"
+      },
+      {
+        "path": "/content/bcp_work/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "bad82e4b36805b493ab3bb3db73646dca9151313e8b1cd961dd1ebc0a55c54a8"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "af5129af453bfdf3f9b399d984bedf765acbbd02633a1aa0db3f0c4eb637d85b"
+}
