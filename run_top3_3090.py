@@ -239,6 +239,7 @@ def write_status(active, pending, completed, failed, pruned_methods, val_baselin
         "mode": "top3_24cell_val_circuit_breaker",
         "baseline": "combo_DualStrong_DACR",
         "drop_thresholds_pct": DROP_THRESHOLDS,
+        "method_drop_thresholds_pct": METHOD_DROP_THRESHOLDS,
         "max_concurrent": MAX_CONC,
         "per_method_max_conc": PER_METHOD_MAX_CONC,
         "budget_mb": BUDGET_MB,
@@ -414,6 +415,7 @@ def main():
             used = gpu_used_mb()
             tot_procs = gpu_compute_proc_count(len(active))
             if used is not None and tot_procs < MAX_CONC:
+                projected_mb = 600 + sum(EST_MB_MAP.get(a["m"], EST_MB) for a in active)
                 chosen_idx = None
                 for idx, (cand_m, cand_ds, cand_r) in enumerate(pending):
                     if cand_m in pruned_methods:
@@ -422,7 +424,7 @@ def main():
                     if active_m >= PER_METHOD_MAX_CONC.get(cand_m, MAX_CONC):
                         continue
                     est = EST_MB_MAP.get(cand_m, EST_MB)
-                    if used + est <= BUDGET_MB:
+                    if used + est <= BUDGET_MB and projected_mb + est <= BUDGET_MB:
                         chosen_idx = idx
                         break
                 if chosen_idx is not None:
