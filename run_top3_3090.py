@@ -32,9 +32,17 @@ EST_MB_MAP = {
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
 }
-MAX_CONC = 4
+MAX_CONC = 3
 BUDGET_MB = 22500
 STAGGER_SEC = 25
+CHILD_THREAD_ENV = {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "2",
+    "NUMEXPR_NUM_THREADS": "2",
+    "VECLIB_MAXIMUM_THREADS": "2",
+    "OMP_WAIT_POLICY": "PASSIVE",
+}
 FALLBACK_PY = "/home/zyf/anaconda3/envs/ssl_legacy_20261126/bin/python"
 LOCK_PATH = BASE / "run_top3_3090.lock"
 STATUS_PATH = BASE / "run_top3_3090_status.json"
@@ -411,7 +419,8 @@ def main():
                     fh = (od / "nohup.out").open("a", encoding="utf-8")
                     fh.write(f"\n=== [LAUNCH/RESUME {time.strftime('%Y-%m-%d %H:%M:%S')}] ===\n")
                     fh.flush()
-                    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
+                    child_env = {**os.environ, **CHILD_THREAD_ENV}
+                    proc = subprocess.Popen(cmd, cwd=ROOT, env=child_env, stdout=fh, stderr=subprocess.STDOUT)
                     last_launch = time.time()
                     active.append({"m": m, "ds": ds, "r": r, "out": od, "pid": proc.pid, "proc": proc, "fh": fh, "t0": last_launch})
                     print(f"[LAUNCH] pid={proc.pid} {m} {ds} {r}% | running={len(active)}/{MAX_CONC}, left={len(pending)}, gpu_used={used}MB", flush=True)
