@@ -29,12 +29,14 @@ TAG = "seedfix-r1"
 EST_MB = 4600
 EST_MB_MAP = {
     "combo_SDM_Rect": 6100,
+    "combo_SDM_NormalSample": 6600,
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
 }
 MAX_CONC = 4
 PER_METHOD_MAX_CONC = {
     "combo_SDM_Rect": 2,
+    "combo_SDM_NormalSample": 3,
 }
 BUDGET_MB = 22500
 STAGGER_SEC = 25
@@ -57,8 +59,12 @@ DROP_THRESHOLDS = {
     "TN3K": 1.00,
     "BUSI-WHU": 1.00,
 }
+METHOD_DROP_THRESHOLDS = {
+    "combo_SDM_NormalSample": {"BUSI": 1.00, "DDTI": 1.00, "TN3K": 1.00, "BUSI-WHU": 1.00},
+}
 
-CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"]
+BASE_TOP3_CANDIDATES = ("combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix")
+CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_NormalSample"]
 MANUAL_PRUNED = {
     "combo_FreqAmp_Mix": (
         "Manual stop (Plan A, 2026-12-09): DDTI 10% Test Dice 68.65% (-1.86% vs combo_DualStrong_DACR); "
@@ -207,10 +213,13 @@ def evaluate_val_circuit_breaker(method: str, val_baseline: dict):
                 continue
             b_pct = float(val_baseline[ds][r])
             drop = b_pct - v_pct
-            thr = float(DROP_THRESHOLDS[ds])
+            thr_map = METHOD_DROP_THRESHOLDS.get(method, DROP_THRESHOLDS)
+            thr = float(thr_map[ds])
             details.append({"dataset": ds, "ratio": r, "val_pct": round(v_pct, 2), "base_val_pct": round(b_pct, 2), "delta": round(v_pct - b_pct, 2)})
-            if drop > thr:
-                reason = f"{ds} {r}%: val={v_pct:.2f}% vs combo_DualStrong_DACR={b_pct:.2f}% (drop {drop:.2f}% > {thr:.2f}%)"
+            breached = (drop >= thr) if (method in METHOD_DROP_THRESHOLDS) else (drop > thr)
+            if breached:
+                op = ">=" if (method in METHOD_DROP_THRESHOLDS) else ">"
+                reason = f"{ds} {r}%: val={v_pct:.2f}% vs combo_DualStrong_DACR={b_pct:.2f}% (drop {drop:.2f}% {op} {thr:.2f}%)"
                 return True, reason, details
     return False, "", details
 
@@ -261,9 +270,13 @@ def build_24_jobs():
         ("combo_FreqAmp_Mix",  "DDTI", "10"),
     ]
     for ds, r in (("BUSI", "20"), ("DDTI", "20"), ("TN3K", "10"), ("TN3K", "20"), ("BUSI-WHU", "10"), ("BUSI-WHU", "20")):
-        for m in CANDIDATES:
+        for m in BASE_TOP3_CANDIDATES:
             jobs.append((m, ds, r))
-    assert len(jobs) == 24
+    # Append SDM v2 (NormalSample) 8 cells after existing top-3 finish
+    for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
+        for r in ("10", "20"):
+            jobs.append(("combo_SDM_NormalSample", ds, r))
+    assert len(jobs) == 32
     return jobs
 
 

@@ -58,6 +58,7 @@ ALL_METHODS = [
     ("combo_SDM_Rect",        "第三点 #1",    "组合基线 + 几何距离冲突伪标签校正"),
     ("combo_StripCtx_Bot",    "第三点 #2",    "组合基线 + 瓶颈零初始化条带上下文块"),
     ("combo_FreqAmp_Mix",     "第三点 #3",    "组合基线 + 单流低频振幅混合"),
+    ("combo_SDM_NormalSample","第三点 v2",    "组合基线 + 对称距离引导边界内外法向采样 (SDNS)"),
 ]
 
 ACTIVE_INNOV_METHODS = {
@@ -65,12 +66,13 @@ ACTIVE_INNOV_METHODS = {
     "combo_StripCtx_Bot",
     "combo_FreqAmp_Mix",
     "combo_SDM_AuxOnly",
+    "combo_SDM_NormalSample",
     "combo_DualStrong_DACR",
     "only_DualStrong",
     "only_DACR_Head",
     "ctrl_SpatialStrong",
 }
-THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly"}
+THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly", "combo_SDM_NormalSample"}
 BATCH1_METHODS = {"only_MLSD", "only_CFAF", "only_FSPC"}
 
 DROP_THRESHOLDS = {"BUSI": 1.50, "DDTI": 1.50, "TN3K": 1.00, "BUSI-WHU": 1.00}
@@ -329,14 +331,14 @@ def publish_bcp_create_once():
 
     # Build STATUS.md preserving all #1-#18 methods + live 3090 tasks + detailed tables
     lines = [
-        "# BCP 创新点全量消融与 3090 实时调度看板 (`#1～#18` 完整保留 + 第三创新点实时更新)",
+        "# BCP 创新点全量消融与 3090 实时调度看板 (`#1～#19` 完整保留 + 第三创新点实时更新)",
         "",
         f"> 更新：{ts} ｜ 服务器：`{host}`（RTX 3090）",
         f"> **GPU**：{gpu_str}",
-        f"> **防测试集泄露熔断规则**：严格仅依据验证集 Dice 判定（BUSI/DDTI > 1.50% ｜ TN3K/BUSI-WHU > 1.00%）。",
-        f"> **全量累计完赛**：18 个沙盒共 **{total_done_cells}** 个完成格 ｜ **3090 第三点决赛队列**：已完成 **{q_st.get('completed_count', 0)}/24** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 熔断/停跑 **{len(pruned_map)}**",
+        f"> **防测试集泄露熔断规则**：严格仅依据验证集 Dice 判定（v1: BUSI/DDTI > 1.50%, TN3K/BUSI-WHU > 1.00% ｜ v2 `SDNS`: 全库 ≥ 1.00%）。",
+        f"> **全量累计完赛**：19 个沙盒共 **{total_done_cells}** 个完成格 ｜ **3090 队列**：已完成 **{q_st.get('completed_count', 0)}** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 熔断/停跑 **{len(pruned_map)}**",
         "",
-        "## 一、全量创新点消融判定看板（#1～#18，原第一/二批完整保留 + 3090 第三创新点追加）",
+        "## 一、全量创新点消融判定看板（#1～#19，原第一/二批完整保留 + 3090 第三创新点追加）",
         "",
         "| # | 批次 | 沙盒目录 | 实际实现说明 | 已完成 | 平均 Δval(vs BCP) | 最差单格 Δval | 平均 Δtest(vs BCP) | 触发/当前详情 | 判定结论 |",
         "|---:|---|---|---|---:|---:|---:|---:|---|---|",
@@ -389,7 +391,7 @@ def publish_bcp_create_once():
         "| 沙盒 | 数据集 | 比例 | 状态 | Val (%) | 组合基线 Val | Δval | Test (%) | 组合基线 Test | Δtest | IoU (%) | HD95 | ΔHD95 |",
         "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
-    for m in ("combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"):
+    for m in ("combo_SDM_NormalSample", "combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"):
         for ds, r in CELLS:
             dm = load_method_cell_metrics(m, ds, r)
             cv = c_val.get((ds, r), 0.0)
@@ -417,7 +419,7 @@ def publish_bcp_create_once():
 
     lines.extend([
         "",
-        "## 四、全量已完成沙盒逐格测试明细（#1～#18，对比原始 BCP 基线）",
+        "## 四、全量已完成沙盒逐格测试明细（#1～#19，对比原始 BCP 基线）",
         "",
         "| 方法 | 数据集 | 比例 | Val Dice | BCP Val | Δval | Test Dice | BCP Test | Δtest | Test IoU | Test HD95 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -517,7 +519,7 @@ def sync_second_once():
     q_st = json.loads(st_p.read_text(encoding="utf-8")) if st_p.is_file() else {}
 
     # Incrementally mirror code & completed JSONs for all 8 active sandboxes in 基线/创新点/ -> second-repo/基线/<m>/
-    h = hashlib.sha256(b"all18_live_status_v2")
+    h = hashlib.sha256(b"all19_live_status_v3")
     h.update(json.dumps({
         "completed": q_st.get("completed_count", 0),
         "active": len(q_st.get("active", [])),
@@ -595,9 +597,9 @@ def sync_second_once():
         "# 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)",
         "",
         f"> 生成时间：{ts} ｜ 服务器：`{socket.gethostname()}` (RTX 3090)",
-        f"> 3090 第三点决赛队列：已完成 `{q_st.get('completed_count', 0)}/24` ｜ 运行中 `{len(q_st.get('active', []))}` ｜ 排队 `{q_st.get('pending_count', 0)}` ｜ 已熔断 `{list(q_st.get('pruned_methods', {}).keys())}`",
+        f"> 3090 队列：已完成 `{q_st.get('completed_count', 0)}` ｜ 运行中 `{len(q_st.get('active', []))}` ｜ 排队 `{q_st.get('pending_count', 0)}` ｜ 已熔断 `{list(q_st.get('pruned_methods', {}).keys())}`",
         "",
-        "## 一、全量创新沙盒总览（#1～#18 原第一/二批完整保留 + 3090 第三创新点追加）",
+        "## 一、全量创新沙盒总览（#1～#19 原第一/二批完整保留 + 3090 第三创新点追加）",
         "",
         "| 批次 | 沙盒 | 说明 | 完成格数 | 均值 Val (%) | 均值 Δval(vs BCP) | 均值 Test (%) | 均值 Δtest(vs BCP) | 均值 HD95 |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|",
