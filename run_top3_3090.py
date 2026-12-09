@@ -15,6 +15,8 @@ Strict zero test-set leakage:
 import fcntl
 import json
 import os
+import re
+import signal
 import subprocess
 import sys
 import time
@@ -25,8 +27,13 @@ BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
 TAG = "seedfix-r1"
 EST_MB = 4600
+EST_MB_MAP = {
+    "combo_SDM_Rect": 6100,
+    "combo_StripCtx_Bot": 4100,
+    "combo_FreqAmp_Mix": 4100,
+}
 MAX_CONC = 4
-BUDGET_MB = 21500
+BUDGET_MB = 22500
 STAGGER_SEC = 25
 FALLBACK_PY = "/home/zyf/anaconda3/envs/ssl_legacy_20261126/bin/python"
 LOCK_PATH = BASE / "run_top3_3090.lock"
@@ -41,6 +48,12 @@ DROP_THRESHOLDS = {
 }
 
 CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"]
+MANUAL_PRUNED = {
+    "combo_FreqAmp_Mix": (
+        "Manual stop (Plan A, 2026-12-09): DDTI 10% Test Dice 68.65% (-1.86% vs combo_DualStrong_DACR); "
+        "reallocating RTX 3090 to SDM_Rect & StripCtx_Bot"
+    ),
+}
 TZ = timezone(timedelta(hours=8))
 
 
@@ -102,6 +115,69 @@ def is_done(p: Path) -> bool:
     return (p / ".done").is_file() and (p / "test_metrics.json").is_file() and (p / "run_summary.json").is_file()
 
 
+def pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except Exception:
+        return False
+
+
+def adopt_running_jobs(pruned_methods: dict):
+    adopted = []
+    adopted_keys = set()
+    try:
+        res = subprocess.run(
+            ["ps", "-eo", "pid,etimes,args"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if res.returncode != 0:
+            return adopted, adopted_keys
+        for line in (res.stdout or "").splitlines()[1:]:
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(None, 2)
+            if len(parts) < 3:
+                continue
+            try:
+                pid = int(parts[0])
+                etimes = float(parts[1])
+            except ValueError:
+                continue
+            args = parts[2]
+            m_match = re.search(r"/(combo_[A-Za-z0-9_]+)/run\.py\b", args)
+            ds_match = re.search(r"--dataset\s+(\S+)", args)
+            r_match = re.search(r"--ratio\s+(\S+)", args)
+            if not (m_match and ds_match and r_match):
+                continue
+            m, ds, r = m_match.group(1), ds_match.group(1), r_match.group(1)
+            if m in pruned_methods:
+                continue
+            key = (m, ds, r)
+            if key in adopted_keys:
+                continue
+            adopted_keys.add(key)
+            adopted.append({
+                "m": m,
+                "ds": ds,
+                "r": r,
+                "out": out_dir(m, ds, r),
+                "pid": pid,
+                "proc": None,
+                "fh": None,
+                "t0": time.time() - etimes,
+            })
+            print(f"[ADOPT] pid={pid} {m} {ds} {r}% (elapsed={etimes/60.0:.1f}m)", flush=True)
+    except Exception as exc:
+        print(f"[WARN] adopt_running_jobs error: {exc}", flush=True)
+    return adopted, adopted_keys
+
+
 def evaluate_val_circuit_breaker(method: str, val_baseline: dict):
     """Validation-only circuit-breaker (NEVER reads test_dice!). Returns (pruned: bool, reason: str, details: list)."""
     details = []
@@ -147,7 +223,7 @@ def write_status(active, pending, completed, failed, pruned_methods, val_baselin
         "budget_mb": BUDGET_MB,
         "gpu_used_mb": gpu_used_mb(),
         "active": [
-            {"method": a["m"], "dataset": a["ds"], "ratio": a["r"], "pid": a["proc"].pid, "elapsed_min": round((time.time() - a["t0"]) / 60.0, 1)}
+            {"method": a["m"], "dataset": a["ds"], "ratio": a["r"], "pid": a["pid"], "elapsed_min": round((time.time() - a["t0"]) / 60.0, 1)}
             for a in active
         ],
         "pending_count": len(pending),
@@ -185,16 +261,23 @@ def main():
     py_bin = pick_python()
 
     all_jobs = build_24_jobs()
-    pruned_methods = {}
+    pruned_methods = dict(MANUAL_PRUNED)
     completed = []
     failed = []
 
+    for m, reason in MANUAL_PRUNED.items():
+        print(f"[MANUAL-PRUNE] {m} -> {reason}", flush=True)
+
     # Check initial circuit-breaker state for any already-completed cells
     for m in CANDIDATES:
+        if m in pruned_methods:
+            continue
         pruned, reason, _ = evaluate_val_circuit_breaker(m, val_baseline)
         if pruned:
             pruned_methods[m] = reason
             print(f"[PRUNE-INIT] {m} already tripped Val circuit-breaker: {reason}", flush=True)
+
+    active, adopted_keys = adopt_running_jobs(pruned_methods)
 
     pending = []
     for m, ds, r in all_jobs:
@@ -202,18 +285,19 @@ def main():
         if is_done(od):
             completed.append((m, ds, r))
             print(f"[SKIP] already done: {m} {ds} {r}%", flush=True)
+        elif (m, ds, r) in adopted_keys:
+            print(f"[SKIP-ADOPTED] already running: {m} {ds} {r}%", flush=True)
         elif m in pruned_methods:
             print(f"[PRUNE-SKIP] {m} {ds} {r}% ({pruned_methods[m]})", flush=True)
         else:
             pending.append((m, ds, r))
 
     print(
-        f"=== TOP-3 24-CELL VAL-CIRCUIT-BREAKER QUEUE ({py_bin}): {len(pending)} pending, {len(completed)} done, "
+        f"=== TOP-3 24-CELL VAL-CIRCUIT-BREAKER QUEUE ({py_bin}): {len(pending)} pending, {len(active)} adopted, {len(completed)} done, "
         f"max_concurrent={MAX_CONC}, budget={BUDGET_MB}MB, thresholds={DROP_THRESHOLDS} ===",
         flush=True,
     )
 
-    active = []
     last_launch = 0.0
     write_status(active, pending, completed, failed, pruned_methods, val_baseline)
 
@@ -234,19 +318,31 @@ def main():
         kept_active = []
         for item in active:
             if item["m"] == method:
-                print(f"[PRUNE-STOP] terminating sibling pid={item['proc'].pid} {item['m']} {item['ds']} {item['r']}%", flush=True)
-                try:
-                    item["proc"].terminate()
-                    item["proc"].wait(timeout=5)
-                except Exception:
+                print(f"[PRUNE-STOP] terminating sibling pid={item['pid']} {item['m']} {item['ds']} {item['r']}%", flush=True)
+                if item["proc"] is not None:
                     try:
-                        item["proc"].kill()
+                        item["proc"].terminate()
+                        item["proc"].wait(timeout=5)
+                    except Exception:
+                        try:
+                            item["proc"].kill()
+                        except Exception:
+                            pass
+                    try:
+                        item["fh"].close()
                     except Exception:
                         pass
-                try:
-                    item["fh"].close()
-                except Exception:
-                    pass
+                else:
+                    try:
+                        os.kill(item["pid"], signal.SIGTERM)
+                        for _ in range(10):
+                            if not pid_alive(item["pid"]):
+                                break
+                            time.sleep(0.5)
+                        if pid_alive(item["pid"]):
+                            os.kill(item["pid"], signal.SIGKILL)
+                    except Exception:
+                        pass
             else:
                 kept_active.append(item)
         active = kept_active
@@ -255,19 +351,33 @@ def main():
         still = []
         finished_methods = set()
         for item in active:
-            ret = item["proc"].poll()
-            if ret is None:
-                still.append(item)
-            else:
-                item["fh"].close()
-                mins = (time.time() - item["t0"]) / 60.0
-                ok = (ret == 0 and is_done(item["out"]))
-                print(f"[{'DONE' if ok else 'FAIL'}] {item['m']} {item['ds']} {item['r']}% rc={ret} in {mins:.1f}m", flush=True)
-                if ok:
-                    completed.append((item["m"], item["ds"], item["r"]))
-                    finished_methods.add(item["m"])
+            if item["proc"] is not None:
+                ret = item["proc"].poll()
+                if ret is None:
+                    still.append(item)
                 else:
-                    failed.append({"method": item["m"], "dataset": item["ds"], "ratio": item["r"], "rc": ret})
+                    item["fh"].close()
+                    mins = (time.time() - item["t0"]) / 60.0
+                    ok = (ret == 0 and is_done(item["out"]))
+                    print(f"[{'DONE' if ok else 'FAIL'}] {item['m']} {item['ds']} {item['r']}% rc={ret} in {mins:.1f}m", flush=True)
+                    if ok:
+                        completed.append((item["m"], item["ds"], item["r"]))
+                        finished_methods.add(item["m"])
+                    else:
+                        failed.append({"method": item["m"], "dataset": item["ds"], "ratio": item["r"], "rc": ret})
+            else:
+                if pid_alive(item["pid"]):
+                    still.append(item)
+                else:
+                    mins = (time.time() - item["t0"]) / 60.0
+                    ok = is_done(item["out"])
+                    rc_val = 0 if ok else -1
+                    print(f"[{'DONE' if ok else 'FAIL'}] {item['m']} {item['ds']} {item['r']}% (adopted pid={item['pid']}) rc={rc_val} in {mins:.1f}m", flush=True)
+                    if ok:
+                        completed.append((item["m"], item["ds"], item["r"]))
+                        finished_methods.add(item["m"])
+                    else:
+                        failed.append({"method": item["m"], "dataset": item["ds"], "ratio": item["r"], "rc": rc_val})
         active = still
 
         for m in finished_methods:
@@ -278,11 +388,17 @@ def main():
         if pending and len(active) < MAX_CONC and (not active or time.time() - last_launch >= STAGGER_SEC):
             used = gpu_used_mb()
             tot_procs = gpu_compute_proc_count(len(active))
-            if used is not None and tot_procs < MAX_CONC and (used + EST_MB <= BUDGET_MB):
-                m, ds, r = pending.pop(0)
-                if m in pruned_methods:
-                    print(f"[PRUNE-SKIP] {m} {ds} {r}%", flush=True)
-                else:
+            if used is not None and tot_procs < MAX_CONC:
+                chosen_idx = None
+                for idx, (cand_m, cand_ds, cand_r) in enumerate(pending):
+                    if cand_m in pruned_methods:
+                        continue
+                    est = EST_MB_MAP.get(cand_m, EST_MB)
+                    if used + est <= BUDGET_MB:
+                        chosen_idx = idx
+                        break
+                if chosen_idx is not None:
+                    m, ds, r = pending.pop(chosen_idx)
                     od = out_dir(m, ds, r)
                     od.mkdir(parents=True, exist_ok=True)
                     cmd = [
@@ -297,7 +413,7 @@ def main():
                     fh.flush()
                     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
                     last_launch = time.time()
-                    active.append({"m": m, "ds": ds, "r": r, "out": od, "proc": proc, "fh": fh, "t0": last_launch})
+                    active.append({"m": m, "ds": ds, "r": r, "out": od, "pid": proc.pid, "proc": proc, "fh": fh, "t0": last_launch})
                     print(f"[LAUNCH] pid={proc.pid} {m} {ds} {r}% | running={len(active)}/{MAX_CONC}, left={len(pending)}, gpu_used={used}MB", flush=True)
 
         write_status(active, pending, completed, failed, pruned_methods, val_baseline)
