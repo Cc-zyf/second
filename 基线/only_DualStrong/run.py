@@ -29,7 +29,7 @@ os.environ.setdefault("NVIDIA_TF32_OVERRIDE", "0")
 SANDBOX_DIR = Path(__file__).resolve().parent
 CODE_DIR = SANDBOX_DIR / "code"
 RESULT_ROOT = SANDBOX_DIR / "result"
-PROJECT = SANDBOX_DIR.parents[1]
+PROJECT = SANDBOX_DIR.parents[2]
 DATA = PROJECT / "数据集" / "当前"
 SPLITS = PROJECT / "semi_supervised_splits"
 

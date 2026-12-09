@@ -210,6 +210,11 @@ def _atomic_copy_file(src_path, dst_path):
 
 
 def _torch_load_full(path, map_location="cpu"):
+    if not hasattr(np, "_core"):
+        sys.modules.setdefault("numpy._core", np.core)
+        for _sub in ("multiarray", "numeric", "_multiarray_umath", "umath", "fromnumeric"):
+            if hasattr(np.core, _sub):
+                sys.modules.setdefault(f"numpy._core.{_sub}", getattr(np.core, _sub))
     try:
         return torch.load(str(path), map_location=map_location, weights_only=False)
     except TypeError:

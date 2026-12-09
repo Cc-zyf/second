@@ -1,0 +1,22 @@
+{
+  "method": "combo_FreqAmp_Mix",
+  "dataset": "DDTI",
+  "ratio": "10%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 21311.3,
+  "training_time_hours": 5.9198,
+  "peak_vram_mb": 3552.2,
+  "params_inference_M": 1.8457,
+  "flops_inference_G": 6.605,
+  "inference_ms_per_image": 3.486,
+  "profile_device": "cuda",
+  "best_checkpoint": "self_train/unet_best_model.pth",
+  "best_checkpoint_mb": 7.14,
+  "pruned_checkpoints_count": 19,
+  "val_dice": 0.74275,
+  "test_dice": 0.6865487885946416,
+  "test_iou": 0.5741118745933479,
+  "test_hd95_raw_px": 58.05200418261145,
+  "mechanism_stats": null,
+  "completed_at": "2026-12-08T23:29:11.650208+00:00"
+}
