@@ -32,7 +32,10 @@ EST_MB_MAP = {
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
 }
-MAX_CONC = 3
+MAX_CONC = 4
+PER_METHOD_MAX_CONC = {
+    "combo_SDM_Rect": 2,
+}
 BUDGET_MB = 22500
 STAGGER_SEC = 25
 CHILD_THREAD_ENV = {
@@ -228,6 +231,7 @@ def write_status(active, pending, completed, failed, pruned_methods, val_baselin
         "baseline": "combo_DualStrong_DACR",
         "drop_thresholds_pct": DROP_THRESHOLDS,
         "max_concurrent": MAX_CONC,
+        "per_method_max_conc": PER_METHOD_MAX_CONC,
         "budget_mb": BUDGET_MB,
         "gpu_used_mb": gpu_used_mb(),
         "active": [
@@ -302,7 +306,7 @@ def main():
 
     print(
         f"=== TOP-3 24-CELL VAL-CIRCUIT-BREAKER QUEUE ({py_bin}): {len(pending)} pending, {len(active)} adopted, {len(completed)} done, "
-        f"max_concurrent={MAX_CONC}, budget={BUDGET_MB}MB, thresholds={DROP_THRESHOLDS} ===",
+        f"max_concurrent={MAX_CONC}, per_method_max_conc={PER_METHOD_MAX_CONC}, budget={BUDGET_MB}MB, thresholds={DROP_THRESHOLDS} ===",
         flush=True,
     )
 
@@ -400,6 +404,9 @@ def main():
                 chosen_idx = None
                 for idx, (cand_m, cand_ds, cand_r) in enumerate(pending):
                     if cand_m in pruned_methods:
+                        continue
+                    active_m = sum(1 for a in active if a["m"] == cand_m)
+                    if active_m >= PER_METHOD_MAX_CONC.get(cand_m, MAX_CONC):
                         continue
                     est = EST_MB_MAP.get(cand_m, EST_MB)
                     if used + est <= BUDGET_MB:
