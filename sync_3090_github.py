@@ -2,7 +2,8 @@
 """RTX 3090 Live GitHub Publisher & Metrics Mirror Daemon.
 
 100% read-only on `/home/zyf/Desktop/第二方向/基线/创新点/`:
-  1. Updates `Cc-zyf/BCP_create` (`STATUS.md`, `metrics.md`, `status.json`) every `--interval` sec.
+  1. Updates `Cc-zyf/BCP_create` (`STATUS.md`, `metrics.md`, `status.json`) every `--interval` sec,
+     preserving ALL 18 historical + 3rd-innovation sandboxes (#1–#18) without overwriting Batch 1/2.
   2. Incrementally mirrors code + newly completed `.done` JSON metrics (NO *.pth / logs / images)
      plus master paper tables and updated `LIVE_STATUS.md` to `Cc-zyf/second` ONLY when content changes.
 """
@@ -37,16 +38,40 @@ DATASETS = ("BUSI", "DDTI", "TN3K", "BUSI-WHU")
 RATIOS = ("10", "20")
 CELLS = [(ds, r) for ds in DATASETS for r in RATIOS]
 
-INNOV_METHODS = [
-    ("combo_SDM_Rect",        "第三点 #1", "组合基线 + 几何距离冲突伪标签校正"),
-    ("combo_StripCtx_Bot",    "第三点 #2", "组合基线 + 瓶颈零初始化条带上下文块"),
-    ("combo_FreqAmp_Mix",     "第三点 #3", "组合基线 + 单流低频振幅混合"),
-    ("combo_SDM_AuxOnly",     "第三点消融", "组合基线 + 几何距离分支（仅多任务监督）"),
-    ("combo_DualStrong_DACR", "组合基线",  "DualStrong(#5) + DACR_Head(#7) 二合一组合"),
-    ("only_DualStrong",       "创新点 #1", "异质双强视图协同一致性"),
-    ("only_DACR_Head",        "创新点 #2", "多尺度空洞上下文零初始化修正头 (aux=0)"),
-    ("ctrl_SpatialStrong",    "配对对照",  "普通空域强增强配对对照"),
+# Complete ordered 18-method registry (#1-#18): original 13 Batch-1/2 + combo + 3rd-innovation sandboxes
+ALL_METHODS = [
+    ("only_MLSD",             "第一批(已停)", "多尺度局部-周围差分特征块 (MLSD)"),
+    ("only_CFAF",             "第一批(已停)", "跨尺度双向互导与特征仲裁融合头 (CFAF)"),
+    ("only_FSPC",             "第一批(已停)", "前景-外围环带三元原型校准块 (FSPC)"),
+    ("only_ConfMixSup",       "第二批 #1",    "单视图置信度降权简版（同步加权 Dice+CE）"),
+    ("ctrl_SpatialStrong",    "第二批 对照",  "配对对照：普通空域强弱增强（与 #4 同混合/预算）"),
+    ("only_WSP_Dual",         "第二批 #4",    "小波子带结构保持强弱双流（Haar LL/高频分离）"),
+    ("only_HIP_BCP",          "第二批 #2",    "前景完整性引导的固定面积随机矩形双向混合"),
+    ("only_UMS_BCP",          "第二批 #3",    "目标尺度自适应多粒度金字塔块切换"),
+    ("only_DACR_Head",        "第二批 #7",    "多尺度空洞上下文零初始化范围修正头（aux=0）"),
+    ("only_FeatDrop",         "第二批 #6",    "共享解码器瓶颈特征双掩码扰动（单向一致性）"),
+    ("only_WFD_Skip",         "第二批 #8",    "小波频空解耦跳连注意力块（零初始化残差）"),
+    ("only_DualStrong",       "第二批 #5",    "异质双强视图协同一致性"),
+    ("only_DC_UNet",          "第二批 #9",    "结构隔离双路径凸组合网络"),
+    ("combo_DualStrong_DACR", "组合验证 #1",  "DualStrong(#5) + DACR_Head(#7) 二合一组合"),
+    ("combo_SDM_AuxOnly",     "第三点消融",   "组合基线 + 几何距离分支（仅多任务监督）"),
+    ("combo_SDM_Rect",        "第三点 #1",    "组合基线 + 几何距离冲突伪标签校正"),
+    ("combo_StripCtx_Bot",    "第三点 #2",    "组合基线 + 瓶颈零初始化条带上下文块"),
+    ("combo_FreqAmp_Mix",     "第三点 #3",    "组合基线 + 单流低频振幅混合"),
 ]
+
+ACTIVE_INNOV_METHODS = {
+    "combo_SDM_Rect",
+    "combo_StripCtx_Bot",
+    "combo_FreqAmp_Mix",
+    "combo_SDM_AuxOnly",
+    "combo_DualStrong_DACR",
+    "only_DualStrong",
+    "only_DACR_Head",
+    "ctrl_SpatialStrong",
+}
+THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly"}
+BATCH1_METHODS = {"only_MLSD", "only_CFAF", "only_FSPC"}
 
 DROP_THRESHOLDS = {"BUSI": 1.50, "DDTI": 1.50, "TN3K": 1.00, "BUSI-WHU": 1.00}
 ITER_RE = re.compile(r"iteration\s+(\d+)\s*:")
@@ -89,9 +114,15 @@ def get_gpu_summary() -> str:
         return "GPU telemetry unavailable"
 
 
+def _pct(v):
+    if v is None:
+        return None
+    fv = float(v)
+    return fv * 100.0 if fv <= 1.0 else fv
+
+
 def load_bcp_baselines():
-    bcp_val = {}
-    bcp_test = {}
+    bcp_val, bcp_test, bcp_hd = {}, {}, {}
     bv_p = INNOV_DIR / "bcp_val_baseline.json"
     if bv_p.is_file():
         raw = json.loads(bv_p.read_text(encoding="utf-8"))
@@ -101,17 +132,17 @@ def load_bcp_baselines():
                 if isinstance(v, dict):
                     v = v.get("val_dice", v.get("val_dice_pct", v.get("val")))
                 if v is not None:
-                    bcp_val[(ds, r)] = float(v) * 100.0 if float(v) <= 1.0 else float(v)
+                    bcp_val[(ds, r)] = _pct(v)
     for ds, r in CELLS:
         p = ROOT_DIR / "对比/BCP/result" / ds / f"{r}pct/seed1337" / TAG / "test_metrics.json"
         if p.is_file():
             d = json.loads(p.read_text(encoding="utf-8"))
-            td = float(d["test_dice"])
-            bcp_test[(ds, r)] = td * 100.0 if td <= 1.0 else td
+            bcp_test[(ds, r)] = _pct(d.get("test_dice"))
+            if d.get("test_hd95_raw_px") is not None:
+                bcp_hd[(ds, r)] = float(d["test_hd95_raw_px"])
             if (ds, r) not in bcp_val and d.get("val_dice") is not None:
-                vd = float(d["val_dice"])
-                bcp_val[(ds, r)] = vd * 100.0 if vd <= 1.0 else vd
-    return bcp_val, bcp_test
+                bcp_val[(ds, r)] = _pct(d.get("val_dice"))
+    return bcp_val, bcp_test, bcp_hd
 
 
 def load_combo_baselines():
@@ -120,10 +151,8 @@ def load_combo_baselines():
         p = INNOV_DIR / "combo_DualStrong_DACR/result" / ds / f"{r}pct/seed1337" / TAG / "test_metrics.json"
         if p.is_file():
             d = json.loads(p.read_text(encoding="utf-8"))
-            vd = float(d["val_dice"])
-            td = float(d["test_dice"])
-            c_val[(ds, r)] = vd * 100.0 if vd <= 1.0 else vd
-            c_test[(ds, r)] = td * 100.0 if td <= 1.0 else td
+            c_val[(ds, r)] = _pct(d.get("val_dice"))
+            c_test[(ds, r)] = _pct(d.get("test_dice"))
             c_hd[(ds, r)] = float(d["test_hd95_raw_px"])
     return c_val, c_test, c_hd
 
@@ -142,34 +171,128 @@ def parse_live_cell_progress(cell_dir: Path):
     bvf = cell_dir / "self_train/best_val.txt"
     if bvf.is_file():
         try:
-            bv_raw = float(bvf.read_text(encoding="utf-8").strip())
-            bv = bv_raw * 100.0 if bv_raw <= 1.0 else bv_raw
+            bv = _pct(float(bvf.read_text(encoding="utf-8").strip()))
         except Exception:
             pass
     return f"{phase} {cur_it}/{total_it} ({pct:.1f}%)", bv
 
 
-def read_done_metrics(method_dir: Path, ds: str, r: str):
-    od = method_dir / "result" / ds / f"{r}pct/seed1337" / TAG
-    tm_p = od / "test_metrics.json"
-    if not ((od / ".done").is_file() and tm_p.is_file()):
-        return None
+def _parse_metrics_json(tm_p: Path):
     d = json.loads(tm_p.read_text(encoding="utf-8"))
-    vd = d.get("val_dice")
-    td = d.get("test_dice")
-    ti = d.get("test_iou")
-    th = d.get("test_hd95_raw_px")
     return {
-        "val": (float(vd) * 100.0 if vd is not None and float(vd) <= 1.0 else (float(vd) if vd is not None else None)),
-        "test": float(td) * 100.0 if float(td) <= 1.0 else float(td),
-        "iou": float(ti) * 100.0 if float(ti) <= 1.0 else float(ti),
-        "hd95": float(th),
+        "val": _pct(d.get("val_dice")),
+        "test": _pct(d.get("test_dice")),
+        "iou": _pct(d.get("test_iou")) if d.get("test_iou") is not None else None,
+        "hd95": float(d["test_hd95_raw_px"]),
     }
+
+
+def load_method_cell_metrics(method: str, ds: str, r: str):
+    """Read completed cell metrics from active INNOV_DIR first (.done required), then archived SECOND_REPO."""
+    od = INNOV_DIR / method / "result" / ds / f"{r}pct/seed1337" / TAG
+    tm_p = od / "test_metrics.json"
+    if (od / ".done").is_file() and tm_p.is_file():
+        return _parse_metrics_json(tm_p)
+    sec_tm = SECOND_REPO / "基线" / method / "result" / ds / f"{r}pct/seed1337" / TAG / "test_metrics.json"
+    if sec_tm.is_file():
+        return _parse_metrics_json(sec_tm)
+    return None
+
+
+def _extract_complexity_from_summary(rs_p: Path):
+    try:
+        d = json.loads(rs_p.read_text(encoding="utf-8"))
+        c = d.get("complexity", d)
+        pm = c.get("params_inference_M", c.get("params_M"))
+        fg = c.get("flops_inference_G", c.get("flops_G"))
+        ms = c.get("inference_ms_per_image", c.get("ms_per_image"))
+        if pm is not None or fg is not None or ms is not None:
+            return pm, fg, ms
+    except Exception:
+        pass
+    return None
+
+
+def load_method_complexity(method: str):
+    candidates = [INNOV_DIR / method / "result", SECOND_REPO / "基线" / method / "result"]
+    if method == "BCP":
+        candidates = [ROOT_DIR / "对比/BCP/result"]
+    for root in candidates:
+        if not root.is_dir():
+            continue
+        for rs_p in sorted(root.rglob("run_summary.json")):
+            comp = _extract_complexity_from_summary(rs_p)
+            if comp is not None:
+                return comp
+    return None
+
+
+def compute_method_verdict(method: str, done_rows, bcp_val, active_map, pruned_map):
+    n_done = len(done_rows)
+    dvals = []
+    worst_ds, worst_r, worst_dv = None, None, None
+    first_breach = None
+    for ds, r, dm in done_rows:
+        v = dm.get("val")
+        bv = bcp_val.get((ds, r))
+        if v is None or bv is None:
+            continue
+        dv = v - bv
+        dvals.append(dv)
+        if worst_dv is None or dv < worst_dv:
+            worst_ds, worst_r, worst_dv = ds, r, dv
+        thr = DROP_THRESHOLDS.get(ds, 1.00)
+        if (-dv) > thr and first_breach is None:
+            first_breach = f"{ds} {r}%: val={v:.2f} vs BCP val={bv:.2f} (掉 {-dv:.2f}% > {thr:.2f}%)"
+
+    mean_dv = (sum(dvals) / len(dvals)) if dvals else None
+
+    if method in THIRD_INNOV_METHODS:
+        if method in pruned_map:
+            return f"❌ 熔断 ({pruned_map[method]})", f"{pruned_map[method]}"
+        if any(am == method for am, _, _ in active_map):
+            act_cells = [f"{ds} {r}%" for am, ds, r in active_map if am == method]
+            return "🏃 运行中", f"正在跑 {', '.join(act_cells)}"
+        if n_done == 8:
+            if worst_dv is not None and worst_dv > 0:
+                return "🌟 全格正增益完赛", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)"
+            return "✅ 8/8 完赛", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)" if worst_dv is not None else "8/8 完赛"
+        return "⏳ 待启动（沙盒已就绪）", "等待空闲通道接入"
+
+    if method in BATCH1_METHODS:
+        detail = f"已归档（含 {n_done} 格诊断结果）"
+        if worst_dv is not None:
+            detail = f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)"
+        return "📦 第一批归档（已停）", detail
+
+    if method in pruned_map:
+        return f"❌ 淘汰（{pruned_map[method]}）", pruned_map[method]
+
+    if first_breach is not None:
+        return "❌ 淘汰（验证集单格跌破阈值，熔断后续）", first_breach
+
+    if n_done == 0:
+        if any(am == method for am, _, _ in active_map):
+            return "🏃 运行中", "正在训练"
+        return "⏳ 待启动（沙盒已就绪）", "等待空闲通道接入"
+
+    if n_done == 8:
+        if mean_dv is not None and mean_dv <= 0:
+            return "❌ 淘汰（8 格验证均值未涨分）", f"8 格 val 均值 Δ={mean_dv:+.2f}% ≤ 0"
+        if worst_dv is not None and worst_dv > 0:
+            return "🌟 全格验证集正增益通过", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)"
+        return "✅ 通过（8/8 齐全且未触发验证集熔断）", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)"
+
+    if any(am == method for am, _, _ in active_map):
+        return "🏃 运行中", f"已完成 {n_done}/8"
+    return "⏸️ 部分完成", f"已完成 {n_done}/8"
 
 
 def publish_bcp_create_once():
     ensure_repo_synced(BCP_CREATE_REPO, BCP_CREATE_REMOTE)
-    bcp_val, bcp_test = load_bcp_baselines()
+    if not (SECOND_REPO / "基线").is_dir():
+        ensure_repo_synced(SECOND_REPO, SECOND_REMOTE)
+    bcp_val, bcp_test, bcp_hd = load_bcp_baselines()
     c_val, c_test, c_hd = load_combo_baselines()
 
     st_p = INNOV_DIR / "run_top3_3090_status.json"
@@ -180,20 +303,75 @@ def publish_bcp_create_once():
     host = socket.gethostname()
     ts = now_str()
 
-    # Build STATUS.md
+    # Collect metrics for all 18 methods
+    all_records = []
+    total_done_cells = 0
+    for idx, (m, batch, desc) in enumerate(ALL_METHODS, start=1):
+        done_rows = []
+        cell_map = {}
+        for ds, r in CELLS:
+            dm = load_method_cell_metrics(m, ds, r)
+            if dm is not None:
+                done_rows.append((ds, r, dm))
+                cell_map[(ds, r)] = dm
+        total_done_cells += len(done_rows)
+        verdict, trigger_detail = compute_method_verdict(m, done_rows, bcp_val, active_map, pruned_map)
+        all_records.append({
+            "idx": idx,
+            "method": m,
+            "batch": batch,
+            "desc": desc,
+            "done_rows": done_rows,
+            "cell_map": cell_map,
+            "verdict": verdict,
+            "detail": trigger_detail,
+        })
+
+    # Build STATUS.md preserving all #1-#18 methods + live 3090 tasks + detailed tables
     lines = [
-        "# BCP 第三创新点 3090 实时调度看板 (`基线/创新点`)",
+        "# BCP 创新点全量消融与 3090 实时调度看板 (`#1～#18` 完整保留 + 第三创新点实时更新)",
         "",
         f"> 更新：{ts} ｜ 服务器：`{host}`（RTX 3090）",
         f"> **GPU**：{gpu_str}",
-        f"> **验证集熔断规则（严格零测试集泄露）**：基准对齐 `combo_DualStrong_DACR` 8 格 Val Dice；掉分阈值 `BUSI/DDTI > 1.50% | TN3K/BUSI-WHU > 1.00%`。",
-        f"> **24 格三强队列状态**：已完成 **{q_st.get('completed_count', 0)}/24** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 已熔断 **{len(pruned_map)}**",
+        f"> **防测试集泄露熔断规则**：严格仅依据验证集 Dice 判定（BUSI/DDTI > 1.50% ｜ TN3K/BUSI-WHU > 1.00%）。",
+        f"> **全量累计完赛**：18 个沙盒共 **{total_done_cells}** 个完成格 ｜ **3090 第三点决赛队列**：已完成 **{q_st.get('completed_count', 0)}/24** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 熔断/停跑 **{len(pruned_map)}**",
         "",
-        "## 一、当前 RTX 3090 正在运行任务",
+        "## 一、全量创新点消融判定看板（#1～#18，原第一/二批完整保留 + 3090 第三创新点追加）",
+        "",
+        "| # | 批次 | 沙盒目录 | 实际实现说明 | 已完成 | 平均 Δval(vs BCP) | 最差单格 Δval | 平均 Δtest(vs BCP) | 触发/当前详情 | 判定结论 |",
+        "|---:|---|---|---|---:|---:|---:|---:|---|---|",
+    ]
+
+    summary_json = {"updated_at": ts, "host": host, "gpu": gpu_str, "total_done_cells": total_done_cells, "queue": q_st, "methods": {}}
+
+    for rec in all_records:
+        m = rec["method"]
+        done_rows = rec["done_rows"]
+        n_done = len(done_rows)
+        dv_list = [x[2]["val"] - bcp_val[(x[0], x[1])] for x in done_rows if x[2]["val"] is not None and (x[0], x[1]) in bcp_val]
+        dt_list = [x[2]["test"] - bcp_test[(x[0], x[1])] for x in done_rows if x[2]["test"] is not None and (x[0], x[1]) in bcp_test]
+        dv_s = f"{sum(dv_list)/len(dv_list):+.2f}%" if dv_list else "—"
+        worst_s = f"{min(dv_list):+.2f}%" if dv_list else "—"
+        dt_s = f"{sum(dt_list)/len(dt_list):+.2f}%" if dt_list else "—"
+        lines.append(
+            f"| {rec['idx']} | {rec['batch']} | `{m}` | {rec['desc']} | {n_done}/8 | {dv_s} | {worst_s} | {dt_s} | {rec['detail']} | {rec['verdict']} |"
+        )
+        summary_json["methods"][m] = {
+            "order": rec["idx"],
+            "batch": rec["batch"],
+            "done": n_done,
+            "status": rec["verdict"],
+            "detail": rec["detail"],
+            "cells": {f"{ds}_{r}pct": dm for ds, r, dm in done_rows},
+        }
+
+    lines.extend([
+        "",
+        "## 二、当前 RTX 3090 正在运行任务",
         "",
         "| 沙盒 | 数据集 | 比例 | PID | 运行时长 | 当前进度 | 当前最佳 Val (%) | 组合基线 Val (%) |",
         "|---|---|---:|---:|---:|---|---:|---:|",
-    ]
+    ])
     if active_map:
         for (m, ds, r), info in active_map.items():
             cdir = INNOV_DIR / m / "result" / ds / f"{r}pct/seed1337" / TAG
@@ -206,49 +384,6 @@ def publish_bcp_create_once():
 
     lines.extend([
         "",
-        "## 二、创新点核心沙盒总览（对比 `combo_DualStrong_DACR` 与 `BCP`）",
-        "",
-        "| 批次 | 沙盒 | 说明 | 完成格数 | 均值 Val (Δvs组合) | 均值 Test (Δvs组合 / ΔvsBCP) | 均值 HD95 (Δvs组合) | 状态 |",
-        "|---|---|---|---:|---|---|---|---|",
-    ])
-
-    summary_json = {"updated_at": ts, "host": host, "gpu": gpu_str, "queue": q_st, "methods": {}}
-
-    for m, batch, desc in INNOV_METHODS:
-        done_rows = []
-        for ds, r in CELLS:
-            dm = read_done_metrics(INNOV_DIR / m, ds, r)
-            if dm is not None:
-                done_rows.append((ds, r, dm))
-        n_done = len(done_rows)
-        if n_done > 0:
-            avg_v = sum(x[2]["val"] for x in done_rows if x[2]["val"] is not None) / n_done
-            avg_dv_c = sum((x[2]["val"] - c_val[(x[0], x[1])]) for x in done_rows if x[2]["val"] is not None) / n_done
-            avg_t = sum(x[2]["test"] for x in done_rows) / n_done
-            avg_dt_c = sum((x[2]["test"] - c_test[(x[0], x[1])]) for x in done_rows) / n_done
-            avg_dt_b = sum((x[2]["test"] - bcp_test[(x[0], x[1])]) for x in done_rows) / n_done
-            avg_h = sum(x[2]["hd95"] for x in done_rows) / n_done
-            avg_dh_c = sum((x[2]["hd95"] - c_hd[(x[0], x[1])]) for x in done_rows) / n_done
-            v_str = f"{avg_v:.2f}% ({avg_dv_c:+.2f}%)"
-            t_str = f"{avg_t:.2f}% ({avg_dt_c:+.2f}% / {avg_dt_b:+.2f}%)"
-            h_str = f"{avg_h:.2f} ({avg_dh_c:+.2f})"
-        else:
-            v_str = t_str = h_str = "—"
-
-        if m in pruned_map:
-            st_lbl = f"❌ 熔断 ({pruned_map[m]})"
-        elif n_done == 8:
-            st_lbl = "✅ 8/8 完赛"
-        elif any(am == m for am, _, _ in active_map):
-            st_lbl = "🏃 运行中"
-        else:
-            st_lbl = "⏳ 待启动"
-
-        lines.append(f"| {batch} | `{m}` | {desc} | {n_done}/8 | {v_str} | {t_str} | {h_str} | {st_lbl} |")
-        summary_json["methods"][m] = {"batch": batch, "done": n_done, "status": st_lbl, "cells": {f"{ds}_{r}pct": dm for ds, r, dm in done_rows}}
-
-    lines.extend([
-        "",
         "## 三、第三创新点三强逐格明细（对比组合基线 `combo_DualStrong_DACR`）",
         "",
         "| 沙盒 | 数据集 | 比例 | 状态 | Val (%) | 组合基线 Val | Δval | Test (%) | 组合基线 Test | Δtest | IoU (%) | HD95 | ΔHD95 |",
@@ -256,13 +391,18 @@ def publish_bcp_create_once():
     ])
     for m in ("combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"):
         for ds, r in CELLS:
-            dm = read_done_metrics(INNOV_DIR / m, ds, r)
-            cv, ct, ch = c_val[(ds, r)], c_test[(ds, r)], c_hd[(ds, r)]
+            dm = load_method_cell_metrics(m, ds, r)
+            cv = c_val.get((ds, r), 0.0)
+            ct = c_test.get((ds, r), 0.0)
+            ch = c_hd.get((ds, r), 0.0)
             if dm is not None:
                 v, t, i, h = dm["val"], dm["test"], dm["iou"], dm["hd95"]
+                v_s = f"{v:.2f}" if v is not None else "—"
+                dv_s = f"{v-cv:+.2f}%" if v is not None else "—"
+                i_s = f"{i:.2f}" if i is not None else "—"
                 lines.append(
-                    f"| `{m}` | {ds} | {r}% | ✅ 完赛 | {v:.2f} | {cv:.2f} | {v-cv:+.2f}% | "
-                    f"{t:.2f} | {ct:.2f} | {t-ct:+.2f}% | {i:.2f} | {h:.2f} | {h-ch:+.2f} |"
+                    f"| `{m}` | {ds} | {r}% | ✅ 完赛 | {v_s} | {cv:.2f} | {dv_s} | "
+                    f"{t:.2f} | {ct:.2f} | {t-ct:+.2f}% | {i_s} | {h:.2f} | {h-ch:+.2f} |"
                 )
             elif (m, ds, r) in active_map:
                 cdir = INNOV_DIR / m / "result" / ds / f"{r}pct/seed1337" / TAG
@@ -275,30 +415,83 @@ def publish_bcp_create_once():
             else:
                 lines.append(f"| `{m}` | {ds} | {r}% | ⏳ 排队中 | — | {cv:.2f} | — | — | {ct:.2f} | — | — | — | — |")
 
+    lines.extend([
+        "",
+        "## 四、全量已完成沙盒逐格测试明细（#1～#18，对比原始 BCP 基线）",
+        "",
+        "| 方法 | 数据集 | 比例 | Val Dice | BCP Val | Δval | Test Dice | BCP Test | Δtest | Test IoU | Test HD95 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for rec in all_records:
+        m = rec["method"]
+        for ds, r, dm in rec["done_rows"]:
+            v, t, iou, h95 = dm["val"], dm["test"], dm["iou"], dm["hd95"]
+            bv = bcp_val.get((ds, r))
+            bt = bcp_test.get((ds, r))
+            vs = f"{v:.2f}" if v is not None else "—"
+            bvs = f"{bv:.2f}" if bv is not None else "—"
+            dvs = f"{v-bv:+.2f}%" if (v is not None and bv is not None) else "—"
+            ts_s = f"{t:.2f}" if t is not None else "—"
+            bts = f"{bt:.2f}" if bt is not None else "—"
+            dts = f"{t-bt:+.2f}%" if (t is not None and bt is not None) else "—"
+            ious = f"{iou:.2f}" if iou is not None else "—"
+            lines.append(f"| `{m}` | {ds} | {r}% | {vs} | {bvs} | {dvs} | {ts_s} | {bts} | {dts} | {ious} | {h95:.2f} |")
+
     status_md = "\n".join(lines) + "\n"
 
-    # Build concise metrics.md (completed cells across all 8 innovation methods)
+    # Build full metrics.md restoring the 4 per-dataset tables + complexity table
     mlines = [
-        "# 创新点实测指标总表 (`metrics.md`)",
+        "# BCP 创新点全量消融 · 验证与测试指标汇总 (`metrics.md`)",
         "",
-        f"> 更新：{ts} ｜ 服务器：`{host}`",
+        f"> 更新：{ts} ｜ 服务器：`{host}` ｜ 累计完成 **{total_done_cells}** 格 ｜ 淘汰阈值：BUSI/DDTI > 1.50% ｜ TN3K/BUSI-WHU > 1.00%",
         "",
-        "| 方法 | BUSI 10 | BUSI 20 | DDTI 10 | DDTI 20 | TN3K 10 | TN3K 20 | B-WHU 10 | B-WHU 20 | 已完赛均值 Dice / HD95 |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for m, _, _ in INNOV_METHODS:
-        row_s = []
-        ds_list, hs_list = [], []
-        for ds, r in CELLS:
-            dm = read_done_metrics(INNOV_DIR / m, ds, r)
-            if dm is not None:
-                row_s.append(f"{dm['test']:.2f}")
-                ds_list.append(dm["test"])
-                hs_list.append(dm["hd95"])
-            else:
-                row_s.append("—")
-        m_s = f"{sum(ds_list)/len(ds_list):.2f}% / {sum(hs_list)/len(hs_list):.2f}" if ds_list else "—"
-        mlines.append(f"| `{m}` | {' | '.join(row_s)} | {m_s} |")
+    for ds in DATASETS:
+        mlines.extend([
+            f"## {ds}",
+            "",
+            "| 方法 | 10% Val | 20% Val | 10% Test | 20% Test | 10% HD95 | 20% HD95 | 当前判定 |",
+            "|---|---:|---:|---:|---:|---:|---:|---|",
+        ])
+        bv10 = f"{bcp_val[(ds, '10')]:.2f}" if (ds, "10") in bcp_val else "—"
+        bv20 = f"{bcp_val[(ds, '20')]:.2f}" if (ds, "20") in bcp_val else "—"
+        bt10 = f"{bcp_test[(ds, '10')]:.2f}" if (ds, "10") in bcp_test else "—"
+        bt20 = f"{bcp_test[(ds, '20')]:.2f}" if (ds, "20") in bcp_test else "—"
+        bh10 = f"{bcp_hd[(ds, '10')]:.2f}" if (ds, "10") in bcp_hd else "—"
+        bh20 = f"{bcp_hd[(ds, '20')]:.2f}" if (ds, "20") in bcp_hd else "—"
+        mlines.append(f"| **BCP (基线)** | {bv10} | {bv20} | {bt10} | {bt20} | {bh10} | {bh20} | 基准 |")
+
+        for rec in all_records:
+            if not rec["done_rows"] and rec["method"] not in THIRD_INNOV_METHODS:
+                # Keep historical eliminated methods even if 0 cells on this dataset when they ran >=1 cell overall
+                continue
+            cmap = rec["cell_map"]
+            c10 = cmap.get((ds, "10"))
+            c20 = cmap.get((ds, "20"))
+            v10 = f"{c10['val']:.2f}" if (c10 and c10["val"] is not None) else "—"
+            v20 = f"{c20['val']:.2f}" if (c20 and c20["val"] is not None) else "—"
+            t10 = f"{c10['test']:.2f}" if (c10 and c10["test"] is not None) else "—"
+            t20 = f"{c20['test']:.2f}" if (c20 and c20["test"] is not None) else "—"
+            h10 = f"{c10['hd95']:.2f}" if c10 else "—"
+            h20 = f"{c20['hd95']:.2f}" if c20 else "—"
+            mlines.append(f"| `{rec['method']}` | {v10} | {v20} | {t10} | {t20} | {h10} | {h20} | {rec['verdict']} |")
+        mlines.append("")
+
+    mlines.extend([
+        "## 推理复杂度（256×256，单分支）",
+        "",
+        "| 方法 | 参数量 (M) | FLOPs (G) | 单图耗时 (ms) |",
+        "|---|---:|---:|---:|",
+    ])
+    for cm_label, cm_key in [("BCP (基线)", "BCP")] + [(f"`{m}`", m) for m, _, _ in ALL_METHODS]:
+        comp = load_method_complexity(cm_key)
+        if comp is not None:
+            pm, fg, ms = comp
+            pm_s = f"{float(pm):.2f}" if pm is not None else "—"
+            fg_s = f"{float(fg):.2f}" if fg is not None else "—"
+            ms_s = f"{float(ms):.2f}" if ms is not None else "—"
+            mlines.append(f"| {cm_label} | {pm_s} | {fg_s} | {ms_s} |")
+
     metrics_md = "\n".join(mlines) + "\n"
 
     (BCP_CREATE_REPO / "STATUS.md").write_text(status_md, encoding="utf-8")
@@ -310,19 +503,30 @@ def publish_bcp_create_once():
     if not st:
         print(f"[{ts}] [BCP_create] 无变化跳过", flush=True)
         return
-    run_git(BCP_CREATE_REPO, ["commit", "-m", f"3090 live status: done={q_st.get('completed_count', 0)}/24 active={len(active_map)}"])
+    run_git(BCP_CREATE_REPO, ["commit", "-m", f"3090 live status (all-18 preserved): total_done={total_done_cells}, top3={q_st.get('completed_count', 0)}/24 active={len(active_map)}"])
     run_git(BCP_CREATE_REPO, ["push", "-u", "origin", BRANCH])
     sha = run_git(BCP_CREATE_REPO, ["rev-parse", "--short", "HEAD"]).stdout.strip()
-    print(f"[{ts}] [BCP_create] 推送成功 commit={sha}", flush=True)
+    print(f"[{ts}] [BCP_create] 推送成功 commit={sha} (total_done={total_done_cells})", flush=True)
 
 
 def sync_second_once():
     ensure_repo_synced(SECOND_REPO, SECOND_REMOTE)
     ts = now_str()
 
-    # Incrementally mirror code & completed JSONs for all 8 methods in 基线/创新点/ -> second-repo/基线/<m>/
-    h = hashlib.sha256()
-    for m, _, _ in INNOV_METHODS:
+    st_p = INNOV_DIR / "run_top3_3090_status.json"
+    q_st = json.loads(st_p.read_text(encoding="utf-8")) if st_p.is_file() else {}
+
+    # Incrementally mirror code & completed JSONs for all 8 active sandboxes in 基线/创新点/ -> second-repo/基线/<m>/
+    h = hashlib.sha256(b"all18_live_status_v2")
+    h.update(json.dumps({
+        "completed": q_st.get("completed_count", 0),
+        "active": len(q_st.get("active", [])),
+        "pruned": sorted(q_st.get("pruned_methods", {}).keys()),
+    }, sort_keys=True).encode())
+
+    for m, _, _ in ALL_METHODS:
+        if m not in ACTIVE_INNOV_METHODS:
+            continue
         src_m = INNOV_DIR / m
         dst_m = SECOND_REPO / "基线" / m
         dst_m.mkdir(parents=True, exist_ok=True)
@@ -356,7 +560,7 @@ def sync_second_once():
                     h.update(f"{m}/{ds}/{r}/{fn}".encode())
                     h.update(sf.read_bytes())
 
-    # Copy latest master tables & 3090 queue script
+    # Copy latest master tables & 3090 queue script (never touches README.md!)
     docs_dst = SECOND_REPO / "docs"
     docs_dst.mkdir(parents=True, exist_ok=True)
     for fn in ("全量对比与创新点论文总表_20261208.md", "全量对比与创新点论文总表_20261208.csv"):
@@ -378,37 +582,34 @@ def sync_second_once():
         print(f"[{ts}] [second] 无代码或新完赛结果变化，跳过推送", flush=True)
         return
 
-    # Regenerate LIVE_STATUS.md from all sandboxes present in second-repo/基线/
-    bcp_val, bcp_test = load_bcp_baselines()
-    c_val, c_test, c_hd = load_combo_baselines()
-    st_p = INNOV_DIR / "run_top3_3090_status.json"
-    q_st = json.loads(st_p.read_text(encoding="utf-8")) if st_p.is_file() else {}
+    # Regenerate LIVE_STATUS.md preserving #1-#18 order (plus any extra archived folders)
+    bcp_val, bcp_test, _ = load_bcp_baselines()
+    sec_base = SECOND_REPO / "基线"
+    ordered_entries = [(m, batch, desc) for m, batch, desc in ALL_METHODS]
+    known_names = {m for m, _, _ in ALL_METHODS}
+    for p in sorted(sec_base.iterdir()):
+        if p.is_dir() and p.name not in known_names:
+            ordered_entries.append((p.name, "历史归档", "历史沙盒"))
 
     live_lines = [
         "# 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)",
         "",
         f"> 生成时间：{ts} ｜ 服务器：`{socket.gethostname()}` (RTX 3090)",
-        f"> 3090 三强队列：已完成 `{q_st.get('completed_count', 0)}/24` ｜ 运行中 `{len(q_st.get('active', []))}` ｜ 排队 `{q_st.get('pending_count', 0)}` ｜ 已熔断 `{list(q_st.get('pruned_methods', {}).keys())}`",
+        f"> 3090 第三点决赛队列：已完成 `{q_st.get('completed_count', 0)}/24` ｜ 运行中 `{len(q_st.get('active', []))}` ｜ 排队 `{q_st.get('pending_count', 0)}` ｜ 已熔断 `{list(q_st.get('pruned_methods', {}).keys())}`",
         "",
-        "## 一、创新沙盒总览（含 3090 最新第三创新点完赛结果）",
+        "## 一、全量创新沙盒总览（#1～#18 原第一/二批完整保留 + 3090 第三创新点追加）",
         "",
-        "| 沙盒 | 完成格数 | 均值 Val (%) | 均值 Δval(vs BCP) | 均值 Test (%) | 均值 Δtest(vs BCP) | 均值 HD95 |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| 批次 | 沙盒 | 说明 | 完成格数 | 均值 Val (%) | 均值 Δval(vs BCP) | 均值 Test (%) | 均值 Δtest(vs BCP) | 均值 HD95 |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     detail_rows = []
-    sec_base = SECOND_REPO / "基线"
-    for mdir in sorted(p for p in sec_base.iterdir() if p.is_dir()):
-        m = mdir.name
+    for m, batch, desc in ordered_entries:
         rows = []
         for ds, r in CELLS:
-            tm_p = mdir / "result" / ds / f"{r}pct/seed1337" / TAG / "test_metrics.json"
-            if not tm_p.is_file():
+            dm = load_method_cell_metrics(m, ds, r)
+            if dm is None:
                 continue
-            d = json.loads(tm_p.read_text(encoding="utf-8"))
-            vd = d.get("val_dice")
-            v = (float(vd) * 100.0 if vd is not None and float(vd) <= 1.0 else (float(vd) if vd is not None else None))
-            t = float(d["test_dice"]) * 100.0 if float(d["test_dice"]) <= 1.0 else float(d["test_dice"])
-            h95 = float(d["test_hd95_raw_px"])
+            v, t, h95 = dm["val"], dm["test"], dm["hd95"]
             bv = bcp_val.get((ds, r))
             bt = bcp_test.get((ds, r))
             rows.append((ds, r, v, bv, t, bt, h95))
@@ -423,13 +624,13 @@ def sync_second_once():
             vs = f"{sum(v_vals)/len(v_vals):.2f}" if v_vals else "—"
             dvs = f"{sum(dv_vals)/len(dv_vals):+.2f}%" if dv_vals else "—"
             dts = f"{sum(dt_vals)/len(dt_vals):+.2f}%" if dt_vals else "—"
-            live_lines.append(f"| `{m}` | {n}/8 | {vs} | {dvs} | {t_avg:.2f} | {dts} | {h_avg:.2f} |")
+            live_lines.append(f"| {batch} | `{m}` | {desc} | {n}/8 | {vs} | {dvs} | {t_avg:.2f} | {dts} | {h_avg:.2f} |")
         else:
-            live_lines.append(f"| `{m}` | 0/8 | — | — | — | — | — |")
+            live_lines.append(f"| {batch} | `{m}` | {desc} | 0/8 | — | — | — | — | — |")
 
     live_lines.extend([
         "",
-        "## 二、已完成沙盒逐格测试指标",
+        "## 二、已完成沙盒逐格测试指标（对比原始 BCP 基线）",
         "",
         "| 方法 | 数据集 | 比例 | Val Dice | BCP Val | Δval | Test Dice | BCP Test | Δtest | Test HD95 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -450,7 +651,7 @@ def sync_second_once():
         fp_path.write_text(fp_now, encoding="utf-8")
         print(f"[{ts}] [second] 工作区无变化跳过", flush=True)
         return
-    run_git(SECOND_REPO, ["commit", "-m", f"3090 auto-sync: update {len(st)} file(s)"])
+    run_git(SECOND_REPO, ["commit", "-m", f"3090 auto-sync (all-18 preserved): update {len(st)} file(s)"])
     run_git(SECOND_REPO, ["push", "-u", "origin", BRANCH])
     fp_path.write_text(fp_now, encoding="utf-8")
     sha = run_git(SECOND_REPO, ["rev-parse", "--short", "HEAD"]).stdout.strip()
