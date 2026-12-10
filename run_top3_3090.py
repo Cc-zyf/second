@@ -30,6 +30,7 @@ EST_MB = 4600
 EST_MB_MAP = {
     "combo_SDM_Rect": 6100,
     "combo_SDM_NormalSample": 6600,
+    "only_SDM_NormalSample": 4500,
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
 }
@@ -37,6 +38,7 @@ MAX_CONC = 4
 PER_METHOD_MAX_CONC = {
     "combo_SDM_Rect": 2,
     "combo_SDM_NormalSample": 3,
+    "only_SDM_NormalSample": 4,
 }
 BUDGET_MB = 22500
 STAGGER_SEC = 25
@@ -64,7 +66,8 @@ METHOD_DROP_THRESHOLDS = {
 }
 
 BASE_TOP3_CANDIDATES = ("combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix")
-CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_NormalSample"]
+CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_NormalSample", "only_SDM_NormalSample"]
+NO_PRUNE_METHODS = {"only_SDM_NormalSample"}
 MANUAL_PRUNED = {
     "combo_FreqAmp_Mix": (
         "Manual stop (Plan A, 2026-12-09): DDTI 10% Test Dice 68.65% (-1.86% vs combo_DualStrong_DACR); "
@@ -167,7 +170,7 @@ def adopt_running_jobs(pruned_methods: dict):
             except ValueError:
                 continue
             args = parts[2]
-            m_match = re.search(r"/(combo_[A-Za-z0-9_]+)/run\.py\b", args)
+            m_match = re.search(r"/((?:combo|only|ctrl)_[A-Za-z0-9_]+)/run\.py\b", args)
             ds_match = re.search(r"--dataset\s+(\S+)", args)
             r_match = re.search(r"--ratio\s+(\S+)", args)
             if not (m_match and ds_match and r_match):
@@ -216,7 +219,7 @@ def evaluate_val_circuit_breaker(method: str, val_baseline: dict):
             thr_map = METHOD_DROP_THRESHOLDS.get(method, DROP_THRESHOLDS)
             thr = float(thr_map[ds])
             details.append({"dataset": ds, "ratio": r, "val_pct": round(v_pct, 2), "base_val_pct": round(b_pct, 2), "delta": round(v_pct - b_pct, 2)})
-            breached = (drop >= thr) if (method in METHOD_DROP_THRESHOLDS) else (drop > thr)
+            breached = False if (method in NO_PRUNE_METHODS) else ((drop >= thr) if (method in METHOD_DROP_THRESHOLDS) else (drop > thr))
             if breached:
                 op = ">=" if (method in METHOD_DROP_THRESHOLDS) else ">"
                 reason = f"{ds} {r}%: val={v_pct:.2f}% vs combo_DualStrong_DACR={b_pct:.2f}% (drop {drop:.2f}% {op} {thr:.2f}%)"
@@ -277,7 +280,11 @@ def build_24_jobs():
     for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
         for r in ("10", "20"):
             jobs.append(("combo_SDM_NormalSample", ds, r))
-    assert len(jobs) == 32
+    # Append Innovation #3 single-module ablation (vanilla BCP + SDNS) after 3-in-1 finishes
+    for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
+        for r in ("10", "20"):
+            jobs.append(("only_SDM_NormalSample", ds, r))
+    assert len(jobs) == 40
     return jobs
 
 
