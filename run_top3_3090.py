@@ -31,6 +31,8 @@ EST_MB_MAP = {
     "combo_SDM_Rect": 6100,
     "combo_SDM_NormalSample": 6600,
     "only_SDM_NormalSample": 4500,
+    "combo_DualStrong_SDM_NormalSample": 6200,
+    "combo_DACR_SDM_NormalSample": 5000,
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
 }
@@ -39,6 +41,8 @@ PER_METHOD_MAX_CONC = {
     "combo_SDM_Rect": 2,
     "combo_SDM_NormalSample": 3,
     "only_SDM_NormalSample": 4,
+    "combo_DualStrong_SDM_NormalSample": 3,
+    "combo_DACR_SDM_NormalSample": 4,
 }
 BUDGET_MB = 22500
 STAGGER_SEC = 25
@@ -66,8 +70,20 @@ METHOD_DROP_THRESHOLDS = {
 }
 
 BASE_TOP3_CANDIDATES = ("combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix")
-CANDIDATES = ["combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_NormalSample", "only_SDM_NormalSample"]
-NO_PRUNE_METHODS = {"only_SDM_NormalSample"}
+CANDIDATES = [
+    "combo_SDM_Rect",
+    "combo_StripCtx_Bot",
+    "combo_FreqAmp_Mix",
+    "combo_SDM_NormalSample",
+    "only_SDM_NormalSample",
+    "combo_DualStrong_SDM_NormalSample",
+    "combo_DACR_SDM_NormalSample",
+]
+NO_PRUNE_METHODS = {
+    "only_SDM_NormalSample",
+    "combo_DualStrong_SDM_NormalSample",
+    "combo_DACR_SDM_NormalSample",
+}
 MANUAL_PRUNED = {
     "combo_FreqAmp_Mix": (
         "Manual stop (Plan A, 2026-12-09): DDTI 10% Test Dice 68.65% (-1.86% vs combo_DualStrong_DACR); "
@@ -284,7 +300,15 @@ def build_24_jobs():
     for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
         for r in ("10", "20"):
             jobs.append(("only_SDM_NormalSample", ds, r))
-    assert len(jobs) == 40
+    # Append Pairwise Ablation (v1+v3: DualStrong + SDNS, NO DACR_Head)
+    for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
+        for r in ("10", "20"):
+            jobs.append(("combo_DualStrong_SDM_NormalSample", ds, r))
+    # Append Pairwise Ablation (v2+v3: DACR_Head + SDNS, NO DualStrong)
+    for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
+        for r in ("10", "20"):
+            jobs.append(("combo_DACR_SDM_NormalSample", ds, r))
+    assert len(jobs) == 56
     return jobs
 
 

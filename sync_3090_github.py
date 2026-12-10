@@ -60,6 +60,8 @@ ALL_METHODS = [
     ("combo_FreqAmp_Mix",     "第三点 #3",    "组合基线 + 单流低频振幅混合"),
     ("combo_SDM_NormalSample","第三点 v2",    "组合基线 + 对称距离引导边界内外法向采样 (SDNS)"),
     ("only_SDM_NormalSample", "创新点 #3 (单模块)", "BCP 基线 + 对称距离引导边界内外法向采样 (SDNS)"),
+    ("combo_DualStrong_SDM_NormalSample", "插拔消融 (v1+v3)", "DualStrong(#1) + 对称距离法向采样 SDNS(#3)，不含 DACR_Head"),
+    ("combo_DACR_SDM_NormalSample",       "插拔消融 (v2+v3)", "DACR_Head(#2) + 对称距离法向采样 SDNS(#3)，不含 DualStrong"),
 ]
 
 ACTIVE_INNOV_METHODS = {
@@ -69,12 +71,19 @@ ACTIVE_INNOV_METHODS = {
     "combo_SDM_AuxOnly",
     "combo_SDM_NormalSample",
     "only_SDM_NormalSample",
+    "combo_DualStrong_SDM_NormalSample",
+    "combo_DACR_SDM_NormalSample",
     "combo_DualStrong_DACR",
     "only_DualStrong",
     "only_DACR_Head",
     "ctrl_SpatialStrong",
 }
 THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly", "combo_SDM_NormalSample"}
+ABLATION_NO_PRUNE_METHODS = {
+    "only_SDM_NormalSample",
+    "combo_DualStrong_SDM_NormalSample",
+    "combo_DACR_SDM_NormalSample",
+}
 BATCH1_METHODS = {"only_MLSD", "only_CFAF", "only_FSPC"}
 
 DROP_THRESHOLDS = {"BUSI": 1.50, "DDTI": 1.50, "TN3K": 1.00, "BUSI-WHU": 1.00}
@@ -263,6 +272,18 @@ def compute_method_verdict(method: str, done_rows, bcp_val, active_map, pruned_m
             return "✅ 8/8 完赛", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)" if worst_dv is not None else "8/8 完赛"
         return "⏳ 待启动（沙盒已就绪）", "等待空闲通道接入"
 
+    if method in ABLATION_NO_PRUNE_METHODS:
+        if any(am == method for am, _, _ in active_map):
+            act_cells = [f"{ds} {r}%" for am, ds, r in active_map if am == method]
+            return "🏃 运行中", f"正在跑 {', '.join(act_cells)}（已完成 {n_done}/8）"
+        if n_done == 8:
+            if worst_dv is not None and worst_dv > 0:
+                return "🌟 全格正增益完赛", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)"
+            return "✅ 8/8 完赛（插拔消融）", f"val 最差 {worst_ds} {worst_r}% ({worst_dv:+.2f}%)" if worst_dv is not None else "8/8 完赛（插拔消融）"
+        if n_done > 0:
+            return "⏳ 排队中（插拔消融）", f"已完成 {n_done}/8，等待空闲通道"
+        return "⏳ 排队中（插拔消融）", "沙盒已就绪，等待空闲通道接入"
+
     if method in BATCH1_METHODS:
         detail = f"已归档（含 {n_done} 格诊断结果）"
         if worst_dv is not None:
@@ -331,16 +352,16 @@ def publish_bcp_create_once():
             "detail": trigger_detail,
         })
 
-    # Build STATUS.md preserving all #1-#18 methods + live 3090 tasks + detailed tables
+    # Build STATUS.md preserving all #1-#22 methods + live 3090 tasks + detailed tables
     lines = [
-        "# BCP 创新点全量消融与 3090 实时调度看板 (`#1～#20` 完整保留 + 第三创新点实时更新)",
+        "# BCP 创新点全量消融与 3090 实时调度看板 (`#1～#22` 完整保留 + 第三创新点与插拔消融实时更新)",
         "",
         f"> 更新：{ts} ｜ 服务器：`{host}`（RTX 3090）",
         f"> **GPU**：{gpu_str}",
-        f"> **防测试集泄露熔断规则**：严格仅依据验证集 Dice 判定（v1: BUSI/DDTI > 1.50%, TN3K/BUSI-WHU > 1.00% ｜ v2 `SDNS`: 全库 ≥ 1.00%）。",
-        f"> **全量累计完赛**：20 个沙盒共 **{total_done_cells}** 个完成格 ｜ **3090 队列**：已完成 **{q_st.get('completed_count', 0)}** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 熔断/停跑 **{len(pruned_map)}**",
+        f"> **防测试集泄露熔断规则**：严格仅依据验证集 Dice 判定（v1: BUSI/DDTI > 1.50%, TN3K/BUSI-WHU > 1.00% ｜ v2 `SDNS`: 全库 ≥ 1.00% ｜ 插拔消融 `#20–#22` 豁免熔断）。",
+        f"> **全量累计完赛**：22 个沙盒共 **{total_done_cells}** 个完成格 ｜ **3090 队列**：已完成 **{q_st.get('completed_count', 0)}** ｜ 运行中 **{len(active_map)}** ｜ 排队 **{q_st.get('pending_count', 0)}** ｜ 失败 **{len(q_st.get('failed', []))}** ｜ 熔断/停跑 **{len(pruned_map)}**",
         "",
-        "## 一、全量创新点消融判定看板（#1～#20，原第一/二批完整保留 + 3090 第三创新点追加）",
+        "## 一、全量创新点消融判定看板（#1～#22，原第一/二批完整保留 + 3090 第三创新点与插拔消融追加）",
         "",
         "| # | 批次 | 沙盒目录 | 实际实现说明 | 已完成 | 平均 Δval(vs BCP) | 最差单格 Δval | 平均 Δtest(vs BCP) | 触发/当前详情 | 判定结论 |",
         "|---:|---|---|---|---:|---:|---:|---:|---|---|",
@@ -419,9 +440,45 @@ def publish_bcp_create_once():
             else:
                 lines.append(f"| `{m}` | {ds} | {r}% | ⏳ 排队中 | — | {cv:.2f} | — | — | {ct:.2f} | — | — | — | — |")
 
+    rec_by_method = {rec["method"]: rec for rec in all_records}
     lines.extend([
         "",
-        "## 四、全量已完成沙盒逐格测试明细（#1～#20，对比原始 BCP 基线）",
+        "## 三(续)、2³ 完整插拔消融矩阵进度（v1 / v2 / v3 两两与三合一组合，对比 BCP 基线）",
+        "",
+        "| 组合配置 | 沙盒 | 完成 | 均值 Test Dice (%) | 均值 Δtest(vs BCP) | 均值 IoU (%) | 均值 HD95 (px) | 当前状态 |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ])
+    ablation_matrix = [
+        ("v1",       "only_DualStrong"),
+        ("v2",       "only_DACR_Head"),
+        ("v3",       "only_SDM_NormalSample"),
+        ("v1+v2",    "combo_DualStrong_DACR"),
+        ("v1+v3",    "combo_DualStrong_SDM_NormalSample"),
+        ("v2+v3",    "combo_DACR_SDM_NormalSample"),
+        ("v1+v2+v3", "combo_SDM_NormalSample"),
+    ]
+    for cfg_lbl, am in ablation_matrix:
+        rec = rec_by_method.get(am)
+        if not rec:
+            continue
+        drows = rec["done_rows"]
+        nd = len(drows)
+        if drows:
+            t_mean = sum(x[2]["test"] for x in drows) / nd
+            dt_vals = [x[2]["test"] - bcp_test[(x[0], x[1])] for x in drows if (x[0], x[1]) in bcp_test]
+            iou_vals = [x[2]["iou"] for x in drows if x[2]["iou"] is not None]
+            h_mean = sum(x[2]["hd95"] for x in drows) / nd
+            t_s = f"{t_mean:.2f}"
+            dt_s = f"{sum(dt_vals)/len(dt_vals):+.2f}%" if dt_vals else "—"
+            i_s = f"{sum(iou_vals)/len(iou_vals):.2f}" if iou_vals else "—"
+            h_s = f"{h_mean:.2f}"
+        else:
+            t_s = dt_s = i_s = h_s = "—"
+        lines.append(f"| `{cfg_lbl}` | `{am}` | {nd}/8 | {t_s} | {dt_s} | {i_s} | {h_s} | {rec['verdict']} |")
+
+    lines.extend([
+        "",
+        "## 四、全量已完成沙盒逐格测试明细（#1～#22，对比原始 BCP 基线）",
         "",
         "| 方法 | 数据集 | 比例 | Val Dice | BCP Val | Δval | Test Dice | BCP Test | Δtest | Test IoU | Test HD95 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -466,7 +523,11 @@ def publish_bcp_create_once():
         mlines.append(f"| **BCP (基线)** | {bv10} | {bv20} | {bt10} | {bt20} | {bh10} | {bh20} | 基准 |")
 
         for rec in all_records:
-            if not rec["done_rows"] and rec["method"] not in THIRD_INNOV_METHODS:
+            if (
+                not rec["done_rows"]
+                and rec["method"] not in THIRD_INNOV_METHODS
+                and rec["method"] not in ABLATION_NO_PRUNE_METHODS
+            ):
                 # Keep historical eliminated methods even if 0 cells on this dataset when they ran >=1 cell overall
                 continue
             cmap = rec["cell_map"]
@@ -507,7 +568,7 @@ def publish_bcp_create_once():
     if not st:
         print(f"[{ts}] [BCP_create] 无变化跳过", flush=True)
         return
-    run_git(BCP_CREATE_REPO, ["commit", "-m", f"3090 live status (all-18 preserved): total_done={total_done_cells}, top3={q_st.get('completed_count', 0)}/24 active={len(active_map)}"])
+    run_git(BCP_CREATE_REPO, ["commit", "-m", f"3090 live status (all-22 preserved): total_done={total_done_cells}, queue_done={q_st.get('completed_count', 0)} active={len(active_map)} pending={q_st.get('pending_count', 0)}"])
     run_git(BCP_CREATE_REPO, ["push", "-u", "origin", BRANCH])
     sha = run_git(BCP_CREATE_REPO, ["rev-parse", "--short", "HEAD"]).stdout.strip()
     print(f"[{ts}] [BCP_create] 推送成功 commit={sha} (total_done={total_done_cells})", flush=True)
@@ -520,8 +581,8 @@ def sync_second_once():
     st_p = INNOV_DIR / "run_top3_3090_status.json"
     q_st = json.loads(st_p.read_text(encoding="utf-8")) if st_p.is_file() else {}
 
-    # Incrementally mirror code & completed JSONs for all 8 active sandboxes in 基线/创新点/ -> second-repo/基线/<m>/
-    h = hashlib.sha256(b"all20_live_status_v4")
+    # Incrementally mirror code & completed JSONs for all active sandboxes in 基线/创新点/ -> second-repo/基线/<m>/
+    h = hashlib.sha256(b"all22_live_status_v5")
     h.update(json.dumps({
         "completed": q_st.get("completed_count", 0),
         "active": len(q_st.get("active", [])),
@@ -601,7 +662,7 @@ def sync_second_once():
         f"> 生成时间：{ts} ｜ 服务器：`{socket.gethostname()}` (RTX 3090)",
         f"> 3090 队列：已完成 `{q_st.get('completed_count', 0)}` ｜ 运行中 `{len(q_st.get('active', []))}` ｜ 排队 `{q_st.get('pending_count', 0)}` ｜ 已熔断 `{list(q_st.get('pruned_methods', {}).keys())}`",
         "",
-        "## 一、全量创新沙盒总览（#1～#20 原第一/二批完整保留 + 3090 第三创新点追加）",
+        "## 一、全量创新沙盒总览（#1～#22 原第一/二批完整保留 + 3090 第三创新点与插拔消融追加）",
         "",
         "| 批次 | 沙盒 | 说明 | 完成格数 | 均值 Val (%) | 均值 Δval(vs BCP) | 均值 Test (%) | 均值 Δtest(vs BCP) | 均值 HD95 |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|",
@@ -655,7 +716,7 @@ def sync_second_once():
         fp_path.write_text(fp_now, encoding="utf-8")
         print(f"[{ts}] [second] 工作区无变化跳过", flush=True)
         return
-    run_git(SECOND_REPO, ["commit", "-m", f"3090 auto-sync (all-18 preserved): update {len(st)} file(s)"])
+    run_git(SECOND_REPO, ["commit", "-m", f"3090 auto-sync (all-22 preserved): update {len(st)} file(s)"])
     run_git(SECOND_REPO, ["push", "-u", "origin", BRANCH])
     fp_path.write_text(fp_now, encoding="utf-8")
     sha = run_git(SECOND_REPO, ["rev-parse", "--short", "HEAD"]).stdout.strip()
