@@ -1,0 +1,74 @@
+{
+  "method": "combo_DualStrong_SDM_NormalSample",
+  "innovation": "Pairwise Ablation (v1+v3): Heterogeneous Dual-Strong View Consistency (#1) + Symmetric SDM Normal-Guided Boundary Feature Sampling (SDNS, #3), WITHOUT DACR_Head (#2)",
+  "base": "BCP (CVPR 2023)",
+  "dataset": "BUSI",
+  "ratio": "20%",
+  "n_labeled": 103,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "val_interval": 200,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/BUSI/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DualStrong_SDM_NormalSample/run.py",
+        "sha256": "5169ccabc043b4cda0e540f264ab9ab20c036380cc8b1dc13d2ba98543d30f94"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DualStrong_SDM_NormalSample/code/ACDC_BCP_train.py",
+        "sha256": "bb77be57314f9cdbb5db364ee8bff9142009ce87dca42727738e40e999c59e5a"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DualStrong_SDM_NormalSample/code/networks/unet.py",
+        "sha256": "2adc755edeba4d344e4a9f6abe9dd2e5d1a5d3c9f4879f3ccf618d831d1c53c9"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DualStrong_SDM_NormalSample/code/networks/modules_dual_strong.py",
+        "sha256": "553cbcc6347b8a08411ebdfeecb79491718618c01057f9b79ce0aa34bbd7b8a2"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DualStrong_SDM_NormalSample/code/networks/modules_sdm.py",
+        "sha256": "77fbb0db8cf39d28727f4fe06df51983416e3046c4f73b649f82f1a2837c8ca6"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/common.py",
+        "sha256": "8d298d34c7f4cf929e7d5c9d96a7498baab37995d415ba8ece941dc609a6ea95"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "100e48a24523885d7a6de12f266ecf5716ef6e5ef615341f4b3964b2871e1bee"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "af5129af453bfdf3f9b399d984bedf765acbbd02633a1aa0db3f0c4eb637d85b"
+}
