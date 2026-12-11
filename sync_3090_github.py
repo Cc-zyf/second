@@ -478,6 +478,41 @@ def publish_bcp_create_once():
 
     lines.extend([
         "",
+        "### 插拔消融逐格明细（#20 v3 / #21 v1+v3 / #22 v2+v3，对比 BCP 基线）",
+        "",
+        "| 沙盒 | 数据集 | 比例 | 状态 | Val (%) | BCP Val | Δval | Test (%) | BCP Test | Δtest | IoU (%) | HD95 | ΔHD95 |",
+        "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for m in ("only_SDM_NormalSample", "combo_DualStrong_SDM_NormalSample", "combo_DACR_SDM_NormalSample"):
+        for ds, r in CELLS:
+            dm = load_method_cell_metrics(m, ds, r)
+            bv_ref = bcp_val.get((ds, r))
+            bt_ref = bcp_test.get((ds, r))
+            bh_ref = bcp_hd.get((ds, r))
+            bv_ref_s = f"{bv_ref:.2f}" if bv_ref is not None else "—"
+            bt_ref_s = f"{bt_ref:.2f}" if bt_ref is not None else "—"
+            if dm is not None:
+                v, t, i, h = dm["val"], dm["test"], dm["iou"], dm["hd95"]
+                v_s = f"{v:.2f}" if v is not None else "—"
+                dv_s = f"{v-bv_ref:+.2f}%" if (v is not None and bv_ref is not None) else "—"
+                dt_s = f"{t-bt_ref:+.2f}%" if bt_ref is not None else "—"
+                i_s = f"{i:.2f}" if i is not None else "—"
+                dh_s = f"{h-bh_ref:+.2f}" if bh_ref is not None else "—"
+                lines.append(
+                    f"| `{m}` | {ds} | {r}% | ✅ 完赛 | {v_s} | {bv_ref_s} | {dv_s} | "
+                    f"{t:.2f} | {bt_ref_s} | {dt_s} | {i_s} | {h:.2f} | {dh_s} |"
+                )
+            elif (m, ds, r) in active_map:
+                cdir = INNOV_DIR / m / "result" / ds / f"{r}pct/seed1337" / TAG
+                prog, cur_bv = parse_live_cell_progress(cdir)
+                cur_bv_s = f"{cur_bv:.2f}" if cur_bv is not None else "—"
+                dv_s = f"{cur_bv-bv_ref:+.2f}%" if (cur_bv is not None and bv_ref is not None) else "—"
+                lines.append(f"| `{m}` | {ds} | {r}% | 🏃 {prog} | {cur_bv_s} | {bv_ref_s} | {dv_s} | — | {bt_ref_s} | — | — | — | — |")
+            else:
+                lines.append(f"| `{m}` | {ds} | {r}% | ⏳ 排队中 | — | {bv_ref_s} | — | — | {bt_ref_s} | — | — | — | — |")
+
+    lines.extend([
+        "",
         "## 四、全量已完成沙盒逐格测试明细（#1～#22，对比原始 BCP 基线）",
         "",
         "| 方法 | 数据集 | 比例 | Val Dice | BCP Val | Δval | Test Dice | BCP Test | Δtest | Test IoU | Test HD95 |",
