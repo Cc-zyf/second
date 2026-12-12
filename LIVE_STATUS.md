@@ -1,7 +1,7 @@
 # 实时实验状态与最新结果汇总 (`LIVE_STATUS.md`)
 
-> 生成时间：2026-12-12 11:33:09 +0800 ｜ 服务器：`ailab-B760M-D2H-DDR4` (RTX 3090)
-> 3090 队列：已完成 `45` ｜ 运行中 `4` ｜ 排队 `1` ｜ 已熔断 `['combo_FreqAmp_Mix']`
+> 生成时间：2026-12-12 11:36:28 +0800 ｜ 服务器：`ailab-B760M-D2H-DDR4` (RTX 3090)
+> 3090 队列：已完成 `46` ｜ 运行中 `4` ｜ 排队 `0` ｜ 已熔断 `['combo_FreqAmp_Mix']`
 
 ## 一、全量创新沙盒总览（#1～#22 原第一/二批完整保留 + 3090 第三创新点与插拔消融追加）
 
@@ -28,7 +28,7 @@
 | 第三点 v2 | `combo_SDM_NormalSample` | 组合基线 + 对称距离引导边界内外法向采样 (SDNS) | 8/8 | 79.80 | +4.32% | 77.60 | +5.37% | 63.49 |
 | 创新点 #3 (单模块) | `only_SDM_NormalSample` | BCP 基线 + 对称距离引导边界内外法向采样 (SDNS) | 8/8 | 75.61 | +0.13% | 73.00 | +0.76% | 86.52 |
 | 插拔消融 (v1+v3) | `combo_DualStrong_SDM_NormalSample` | DualStrong(#1) + 对称距离法向采样 SDNS(#3)，不含 DACR_Head | 8/8 | 78.19 | +2.70% | 75.52 | +3.28% | 76.72 |
-| 插拔消融 (v2+v3) | `combo_DACR_SDM_NormalSample` | DACR_Head(#2) + 对称距离法向采样 SDNS(#3)，不含 DualStrong | 3/8 | 74.34 | +0.92% | 65.06 | -0.42% | 120.22 |
+| 插拔消融 (v2+v3) | `combo_DACR_SDM_NormalSample` | DACR_Head(#2) + 对称距离法向采样 SDNS(#3)，不含 DualStrong | 4/8 | 73.28 | +1.70% | 65.60 | +0.77% | 106.75 |
 | 历史归档 | `DC_UNet` | 历史沙盒 | 0/8 | — | — | — | — | — |
 
 ## 二、已完成沙盒逐格测试指标（对比原始 BCP 基线）
@@ -150,4 +150,5 @@
 | `combo_DualStrong_SDM_NormalSample` | BUSI-WHU | 20% | 86.61 | 85.29 | +1.32% | 84.00 | 84.30 | -0.30% | 41.15 |
 | `combo_DACR_SDM_NormalSample` | BUSI | 10% | 75.24 | 72.02 | +3.22% | 61.82 | 60.36 | +1.46% | 156.28 |
 | `combo_DACR_SDM_NormalSample` | BUSI | 20% | 76.70 | 76.97 | -0.27% | 66.17 | 67.60 | -1.44% | 146.80 |
+| `combo_DACR_SDM_NormalSample` | DDTI | 10% | 70.13 | 66.09 | +4.04% | 67.22 | 62.87 | +4.35% | 66.32 |
 | `combo_DACR_SDM_NormalSample` | DDTI | 20% | 71.07 | 71.26 | -0.19% | 67.18 | 68.47 | -1.29% | 57.58 |
