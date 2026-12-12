@@ -1,0 +1,74 @@
+{
+  "method": "combo_DACR_SDM_NormalSample",
+  "innovation": "Pairwise Ablation (v2+v3): Multi-Scale Dilated Context Zero-Init Range Refinement Head (DACR_Head, #2) + Symmetric SDM Normal-Guided Boundary Feature Sampling (SDNS, #3), WITHOUT DualStrong (#1)",
+  "base": "BCP (CVPR 2023)",
+  "dataset": "BUSI-WHU",
+  "ratio": "20%",
+  "n_labeled": 129,
+  "batch": 24,
+  "labeled_bs": 12,
+  "pre_iters": 10000,
+  "self_iters": 30000,
+  "val_interval": 200,
+  "lr": 0.01,
+  "seed": 1337,
+  "split_dir": "/home/zyf/Desktop/第二方向/semi_supervised_splits/BUSI-WHU/seed1337",
+  "input": [
+    256,
+    256
+  ],
+  "reproducibility": {
+    "effective_seed": 1337,
+    "python_random_seeded": true,
+    "numpy_seeded": true,
+    "torch_cpu_seeded": true,
+    "torch_cuda_seeded": true,
+    "dataloader_generator_seeded": true,
+    "dataloader_num_workers": 0,
+    "worker_seed_source": "not applicable (single-process loader)",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "torch_deterministic_algorithms": true,
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "torch_num_threads": 1,
+    "torch_num_interop_threads": 1,
+    "cuda_device_max_connections": "1",
+    "cublas_workspace_config": ":4096:8"
+  },
+  "code_fingerprint": {
+    "files": [
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DACR_SDM_NormalSample/run.py",
+        "sha256": "0544f054fbf208f8a6ac8c29e30095391c3e3e6dedcd1e849463ad335a842858"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DACR_SDM_NormalSample/code/ACDC_BCP_train.py",
+        "sha256": "c6af97829153f8b09887e04afcd2c89070c44e5e744b6319bd0b38ffed784450"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DACR_SDM_NormalSample/code/networks/unet.py",
+        "sha256": "86760e86d0f880396190ccc61bd40b16d85f7273e4e39ccf15d3e69a366fc100"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DACR_SDM_NormalSample/code/networks/modules_dacr.py",
+        "sha256": "8d41defc6c28a94b84c69e0a64a37dcba3a47f213d7c4d9e2ee5cb11c93937c9"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/基线/创新点/combo_DACR_SDM_NormalSample/code/networks/modules_sdm.py",
+        "sha256": "77fbb0db8cf39d28727f4fe06df51983416e3046c4f73b649f82f1a2837c8ca6"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/common.py",
+        "sha256": "8d298d34c7f4cf929e7d5c9d96a7498baab37995d415ba8ece941dc609a6ea95"
+      },
+      {
+        "path": "/home/zyf/Desktop/第二方向/semi/repro.py",
+        "sha256": "ed5badcb1944457c50bb30db5c1e1d3ae8691d75a20629225bb2a836a14e184e"
+      }
+    ],
+    "combined_sha256": "bca71a70b309ebafb99b550679275bb03a796d4fb3fdb3e68ec502c64d13a81f"
+  },
+  "outer_split_manifest_sha256": "4a54c1b094f32471c0371516ebaad0e8ca6d4590d66ba8411cf25706660e08a6",
+  "subset_split_info_sha256": "10eb6d86dbbe6629ebb8eee77a0e0866a59fb3c258540ac66320b2d452634394"
+}
