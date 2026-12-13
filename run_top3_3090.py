@@ -35,6 +35,8 @@ EST_MB_MAP = {
     "combo_DACR_SDM_NormalSample": 5000,
     "combo_StripCtx_Bot": 4100,
     "combo_FreqAmp_Mix": 4100,
+    "combo_FPBG_Proto": 5200,
+    "combo_SDM_SemGate": 6800,
 }
 MAX_CONC = 4
 PER_METHOD_MAX_CONC = {
@@ -43,6 +45,8 @@ PER_METHOD_MAX_CONC = {
     "only_SDM_NormalSample": 4,
     "combo_DualStrong_SDM_NormalSample": 3,
     "combo_DACR_SDM_NormalSample": 4,
+    "combo_FPBG_Proto": 3,
+    "combo_SDM_SemGate": 2,
 }
 BUDGET_MB = 22500
 STAGGER_SEC = 25
@@ -78,6 +82,8 @@ CANDIDATES = [
     "only_SDM_NormalSample",
     "combo_DualStrong_SDM_NormalSample",
     "combo_DACR_SDM_NormalSample",
+    "combo_FPBG_Proto",
+    "combo_SDM_SemGate",
 ]
 NO_PRUNE_METHODS = {
     "only_SDM_NormalSample",
@@ -308,7 +314,16 @@ def build_24_jobs():
     for ds in ("BUSI", "DDTI", "TN3K", "BUSI-WHU"):
         for r in ("10", "20"):
             jobs.append(("combo_DACR_SDM_NormalSample", ds, r))
-    assert len(jobs) == 56
+    # Append New 3rd-Innovation Candidates (FPBG Prototype Guidance & SDM Semantic Gate):
+    # Wave 1: 4 litmus cells first (interleaved)
+    for ds, r in (("BUSI", "20"), ("DDTI", "20"), ("TN3K", "10"), ("BUSI-WHU", "10")):
+        jobs.append(("combo_FPBG_Proto", ds, r))
+        jobs.append(("combo_SDM_SemGate", ds, r))
+    # Wave 2: remaining 4 cells (interleaved)
+    for ds, r in (("BUSI", "10"), ("DDTI", "10"), ("TN3K", "20"), ("BUSI-WHU", "20")):
+        jobs.append(("combo_FPBG_Proto", ds, r))
+        jobs.append(("combo_SDM_SemGate", ds, r))
+    assert len(jobs) == 72
     return jobs
 
 

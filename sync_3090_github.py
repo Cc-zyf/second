@@ -62,6 +62,8 @@ ALL_METHODS = [
     ("only_SDM_NormalSample", "创新点 #3 (单模块)", "BCP 基线 + 对称距离引导边界内外法向采样 (SDNS)"),
     ("combo_DualStrong_SDM_NormalSample", "插拔消融 (v1+v3)", "DualStrong(#1) + 对称距离法向采样 SDNS(#3)，不含 DACR_Head"),
     ("combo_DACR_SDM_NormalSample",       "插拔消融 (v2+v3)", "DACR_Head(#2) + 对称距离法向采样 SDNS(#3)，不含 DualStrong"),
+    ("combo_FPBG_Proto",                  "第三点 v3-A (FPBG)", "组合基线 + 前景与环带易混背景多原型引导 (FPBG, K=4)"),
+    ("combo_SDM_SemGate",                 "第三点 v3-B (SemGate)", "组合基线 + 语义门控边界法向采样 (SDM-SemGate)"),
 ]
 
 ACTIVE_INNOV_METHODS = {
@@ -73,12 +75,14 @@ ACTIVE_INNOV_METHODS = {
     "only_SDM_NormalSample",
     "combo_DualStrong_SDM_NormalSample",
     "combo_DACR_SDM_NormalSample",
+    "combo_FPBG_Proto",
+    "combo_SDM_SemGate",
     "combo_DualStrong_DACR",
     "only_DualStrong",
     "only_DACR_Head",
     "ctrl_SpatialStrong",
 }
-THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly", "combo_SDM_NormalSample"}
+THIRD_INNOV_METHODS = {"combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix", "combo_SDM_AuxOnly", "combo_SDM_NormalSample", "combo_FPBG_Proto", "combo_SDM_SemGate"}
 ABLATION_NO_PRUNE_METHODS = {
     "only_SDM_NormalSample",
     "combo_DualStrong_SDM_NormalSample",
@@ -414,7 +418,7 @@ def publish_bcp_create_once():
         "| 沙盒 | 数据集 | 比例 | 状态 | Val (%) | 组合基线 Val | Δval | Test (%) | 组合基线 Test | Δtest | IoU (%) | HD95 | ΔHD95 |",
         "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
-    for m in ("combo_SDM_NormalSample", "combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"):
+    for m in ("combo_FPBG_Proto", "combo_SDM_SemGate", "combo_SDM_NormalSample", "combo_SDM_Rect", "combo_StripCtx_Bot", "combo_FreqAmp_Mix"):
         for ds, r in CELLS:
             dm = load_method_cell_metrics(m, ds, r)
             cv = c_val.get((ds, r), 0.0)
