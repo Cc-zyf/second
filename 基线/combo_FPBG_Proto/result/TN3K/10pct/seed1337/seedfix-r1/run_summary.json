@@ -1,0 +1,32 @@
+{
+  "method": "combo_FPBG_Proto",
+  "dataset": "TN3K",
+  "ratio": "10%",
+  "tag": "seedfix-r1",
+  "training_time_sec": 28507.79,
+  "training_time_hours": 7.9188,
+  "peak_vram_mb": 4672.8,
+  "params_inference_M": 1.8684,
+  "flops_inference_G": 6.9971,
+  "inference_ms_per_image": 4.594,
+  "profile_device": "cuda",
+  "best_checkpoint": "self_train/unet_best_model.pth",
+  "best_checkpoint_mb": 7.235,
+  "pruned_checkpoints_count": 33,
+  "val_dice": 0.783447,
+  "test_dice": 0.7979174007040349,
+  "test_iou": 0.7068113183000211,
+  "test_hd95_raw_px": 60.75218968035517,
+  "mechanism_stats": {
+    "mode": "fpbg_proto",
+    "proto_dim": 32,
+    "num_protos": 4,
+    "ring_inner": 4,
+    "ring_outer": 16,
+    "momentum": 0.99,
+    "fg_inited_count": 4,
+    "bg_inited_count": 4,
+    "update_steps": 38800
+  },
+  "completed_at": "2026-12-14T21:21:14.279733+00:00"
+}
