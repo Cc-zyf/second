@@ -60,6 +60,7 @@ CHILD_THREAD_ENV = {
 }
 FALLBACK_PY = "/home/zyf/anaconda3/envs/ssl_legacy_20261126/bin/python"
 LOCK_PATH = BASE / "run_top3_3090.lock"
+PAUSE_LAUNCH_PATH = BASE / "PAUSE_NEW_LAUNCH.flag"
 STATUS_PATH = BASE / "run_top3_3090_status.json"
 BASELINE_PATH = BASE / "combo_val_baseline.json"
 
@@ -457,7 +458,7 @@ def main():
             if pruned:
                 apply_prune(m, reason)
 
-        if pending and len(active) < MAX_CONC and (not active or time.time() - last_launch >= STAGGER_SEC):
+        if (not PAUSE_LAUNCH_PATH.is_file()) and pending and len(active) < MAX_CONC and (not active or time.time() - last_launch >= STAGGER_SEC):
             used = gpu_used_mb()
             tot_procs = gpu_compute_proc_count(len(active))
             if used is not None and tot_procs < MAX_CONC:
@@ -492,6 +493,11 @@ def main():
                     last_launch = time.time()
                     active.append({"m": m, "ds": ds, "r": r, "out": od, "pid": proc.pid, "proc": proc, "fh": fh, "t0": last_launch})
                     print(f"[LAUNCH] pid={proc.pid} {m} {ds} {r}% | running={len(active)}/{MAX_CONC}, left={len(pending)}, gpu_used={used}MB", flush=True)
+
+        if PAUSE_LAUNCH_PATH.is_file() and not active:
+            write_status(active, pending, completed, failed, pruned_methods, val_baseline)
+            print(f"=== [PAUSED-DRAINED] {now_str()} all active jobs finished; holding {len(pending)} pending job(s) because {PAUSE_LAUNCH_PATH.name} is set ===", flush=True)
+            return
 
         write_status(active, pending, completed, failed, pruned_methods, val_baseline)
         time.sleep(15)
