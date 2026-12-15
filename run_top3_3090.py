@@ -100,6 +100,10 @@ MANUAL_PRUNED = {
         "Manual stop (2026-12-15): BUSI-WHU 10% Test Dice 83.98% (-1.51% vs combo_DualStrong_DACR, HD95 +1.36px); "
         "reallocating RTX 3090 exclusively to combo_SDM_SemGate"
     ),
+    "combo_SDM_SemGate": (
+        "Manual stop (2026-12-15): 6-cell avg Dice 75.43% / HD95 74.21px trails combo_SDM_NormalSample (75.64% / 68.69px) with BUSI 10% -1.97%; "
+        "locking combo_SDM_NormalSample as final v3 and freeing RTX 3090"
+    ),
 }
 TZ = timezone(timedelta(hours=8))
 
