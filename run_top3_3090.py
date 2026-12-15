@@ -96,6 +96,10 @@ MANUAL_PRUNED = {
         "Manual stop (Plan A, 2026-12-09): DDTI 10% Test Dice 68.65% (-1.86% vs combo_DualStrong_DACR); "
         "reallocating RTX 3090 to SDM_Rect & StripCtx_Bot"
     ),
+    "combo_FPBG_Proto": (
+        "Manual stop (2026-12-15): BUSI-WHU 10% Test Dice 83.98% (-1.51% vs combo_DualStrong_DACR, HD95 +1.36px); "
+        "reallocating RTX 3090 exclusively to combo_SDM_SemGate"
+    ),
 }
 TZ = timezone(timedelta(hours=8))
 
