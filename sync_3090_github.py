@@ -358,13 +358,17 @@ def _read_50pct_cell(res_root: Path, ds: str):
 
 def _read_50pct_progress(res_root: Path, ds: str) -> str:
     od = res_root / ds / "50pct/seed1337" / TAG
+    has_two_stage = (od / "pre_train").is_dir() or (od / "pre_model").is_dir()
+    in_self = (od / "pre_train/.pre_done").is_file() or bool(list((od / "self_train").glob("*.pth"))) if (od / "self_train").is_dir() else False
     for fn in ("train.log", "nohup.out"):
         lp = od / fn
         if lp.is_file():
             try:
-                lines = lp.read_text(encoding="utf-8", errors="replace").splitlines()[-60:]
-                phase = "self" if any("self_train" in l or "Start self" in l or "self_training" in l for l in lines) else "train"
-                for l in reversed(lines):
+                full_txt = lp.read_text(encoding="utf-8", errors="replace")
+                if not in_self and re.search(r"Start self_training|start self-training|pre-training finished", full_txt, re.I):
+                    in_self = True
+                phase = "self" if in_self else ("pre" if has_two_stage else "train")
+                for l in reversed(full_txt.splitlines()[-80:]):
                     m_it = re.search(r"iteration\s+(\d+)", l)
                     if m_it:
                         return f"{phase} iter {m_it.group(1)}"
