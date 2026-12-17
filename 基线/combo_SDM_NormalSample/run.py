@@ -294,7 +294,7 @@ def profile_model(model_cls, device: torch.device):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=["BUSI", "DDTI", "TN3K", "BUSI-WHU"])
-    ap.add_argument("--ratio", required=True, choices=["10", "20"])
+    ap.add_argument("--ratio", required=True, choices=["10", "20", "50"])
     ap.add_argument("--pre_iters", type=int, default=10000)
     ap.add_argument("--iters", type=int, default=30000)
     ap.add_argument("--val_interval", type=int, default=200)
