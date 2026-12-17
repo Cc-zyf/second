@@ -317,6 +317,196 @@ def compute_method_verdict(method: str, done_rows, bcp_val, active_map, pruned_m
     return "⏸️ 部分完成", f"已完成 {n_done}/8"
 
 
+
+
+METHODS_50PCT = [
+    ("Ours",         "Wave 1 (创新定稿)", "combo_SDM_NormalSample (DualStrong + DACR + SDNS)", ROOT_DIR / "基线/创新点/combo_SDM_NormalSample/result"),
+    ("BCP",          "Wave 1 (基线对比)", "BCP (CVPR 2023)", ROOT_DIR / "对比/BCP/result"),
+    ("ABD",          "Wave 2 (强 SOTA)",  "ABD (CVPR 2024)", ROOT_DIR / "对比/ABD/result"),
+    ("AD-MT",        "Wave 2 (强 SOTA)",  "AD-MT (ECCV 2024)", ROOT_DIR / "对比/AD-MT-main/result"),
+    ("beta-FFT",     "Wave 2 (强 SOTA)",  "beta-FFT (2025)", ROOT_DIR / "对比/beta-FFT-main/result"),
+    ("UNet_SupOnly", "Wave 3 (有监督)",   "UNet-SupOnly (50% 标注下界)", ROOT_DIR / "对比/UNet_SupOnly/result"),
+    ("MeanTeacher",  "Wave 3 (经典 SSL)", "MeanTeacher (NeurIPS 2017)", ROOT_DIR / "对比/MeanTeacher_SSL4MIS/result"),
+    ("UA-MT",        "Wave 3 (经典 SSL)", "UA-MT (MICCAI 2019)", ROOT_DIR / "对比/UA-MT-master/result"),
+    ("ICT",          "Wave 3 (经典 SSL)", "ICT (2022)", ROOT_DIR / "对比/ICT/result"),
+    ("MC-Net+",      "Wave 3 (经典 SSL)", "MC-Net+ (MedIA 2022)", ROOT_DIR / "对比/MC-Net/result"),
+    ("URPC",         "Wave 3 (经典 SSL)", "URPC (MedIA 2022)", ROOT_DIR / "对比/SSL4MIS/result"),
+    ("CPS",          "Wave 3 (经典 SSL)", "CPS (CVPR 2021)", ROOT_DIR / "对比/CPS_TorchSemiSeg/result"),
+]
+
+
+def _read_50pct_cell(res_root: Path, ds: str):
+    od = res_root / ds / "50pct/seed1337" / TAG
+    tm_p = od / "test_metrics.json"
+    if not ((od / ".done").is_file() and tm_p.is_file()):
+        return None
+    try:
+        d = json.loads(tm_p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    vd = d.get("val_dice", d.get("best_val_dice"))
+    td = d.get("test_dice")
+    ti = d.get("test_iou")
+    th = d.get("test_hd95_raw_px", d.get("test_hd95"))
+    return {
+        "val": _pct(vd) if vd is not None else None,
+        "test": _pct(td) if td is not None else None,
+        "iou": _pct(ti) if ti is not None else None,
+        "hd95": float(th) if th is not None else None,
+    }
+
+
+def _read_50pct_progress(res_root: Path, ds: str) -> str:
+    od = res_root / ds / "50pct/seed1337" / TAG
+    for fn in ("train.log", "nohup.out"):
+        lp = od / fn
+        if lp.is_file():
+            try:
+                lines = lp.read_text(encoding="utf-8", errors="replace").splitlines()[-60:]
+                phase = "self" if any("self_train" in l or "Start self" in l or "self_training" in l for l in lines) else "train"
+                for l in reversed(lines):
+                    m_it = re.search(r"iteration\s+(\d+)", l)
+                    if m_it:
+                        return f"{phase} iter {m_it.group(1)}"
+            except Exception:
+                pass
+    return "运行中"
+
+
+def build_50pct_report(ts: str):
+    q_p = ROOT_DIR / "run_50pct_queue_status.json"
+    q_st = json.loads(q_p.read_text(encoding="utf-8")) if q_p.is_file() else {}
+    active_list = q_st.get("active", [])
+    active_map = {(a["method"], a["dataset"]): a for a in active_list}
+    pending_list = q_st.get("pending", [])
+    failed_list = q_st.get("failed", [])
+    res_map = {m: rr for m, _, _, rr in METHODS_50PCT}
+
+    cell_metrics = {}
+    total_done = 0
+    for m, _, _, rr in METHODS_50PCT:
+        cell_metrics[m] = {}
+        for ds in DATASETS:
+            rec = _read_50pct_cell(rr, ds)
+            if rec is not None:
+                cell_metrics[m][ds] = rec
+                total_done += 1
+
+    bcp_cells = cell_metrics.get("BCP", {})
+    bcp_complete = len(bcp_cells) == len(DATASETS)
+    bcp_mean = sum(bcp_cells[d]["test"] for d in bcp_cells if bcp_cells[d]["test"] is not None) / len(bcp_cells) if bcp_cells else None
+
+    lines = [
+        "# 第二方向 · 50% 标注全量对比实验实时看板 (`STATUS_50PCT.md`)",
+        "",
+        f"> **更新时间**：`{ts}` ｜ **主机**：`{socket.gethostname()}`",
+        f"> **显卡状态**：{get_gpu_summary()}",
+        f"> **队列总进度**：已完成 **{total_done} / 48** ｜ 运行中 **{len(active_list)}** ｜ 排队 **{len(pending_list)}** ｜ 失败 **{len(failed_list)}**",
+        "> **划分协议**：四库严格嵌套 50% 划分（`BUSI 259`、`DDTI 255`、`TN3K 1152`、`BUSI-WHU 324` 良恶性分层），`seed=1337`，`tag=seedfix-r1`，`256×256`。",
+        "",
+        "---",
+        "",
+        "## 一、当前正在运行的 50% 训练任务",
+        "",
+    ]
+    if active_list:
+        lines.extend([
+            "| 方法 | 数据集 | PID | 已运行 | 实时步数 |",
+            "|---|---|---:|---:|---|",
+        ])
+        for a in active_list:
+            m, ds = a["method"], a["dataset"]
+            prog = _read_50pct_progress(res_map[m], ds) if m in res_map else "运行中"
+            lines.append(f"| `{m}` | {ds} | `{a.get('pid')}` | {a.get('elapsed_min', 0):.1f}m | {prog} |")
+    else:
+        lines.append("> 当前无正在运行的 50% 任务。")
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## 二、12 方法 × 4 数据集 · 50% Test Dice (%) 汇总排行",
+        "",
+        "| 波次 | 方法 | 说明 | 进度 | BUSI 50% | DDTI 50% | TN3K 50% | B-WHU 50% | 均值 Dice | 均值 IoU | 均值 HD95 | Δ vs BCP |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for m, wave, desc, _ in METHODS_50PCT:
+        done_c = cell_metrics[m]
+        n_d = len(done_c)
+        ds_strs = []
+        for ds in DATASETS:
+            if ds in done_c and done_c[ds]["test"] is not None:
+                ds_strs.append(f"{done_c[ds]['test']:.2f}")
+            elif (m, ds) in active_map:
+                ds_strs.append("🏃")
+            else:
+                ds_strs.append("⏳")
+        if n_d > 0:
+            md = sum(done_c[d]["test"] for d in done_c if done_c[d]["test"] is not None) / n_d
+            ious = [done_c[d]["iou"] for d in done_c if done_c[d]["iou"] is not None]
+            hds = [done_c[d]["hd95"] for d in done_c if done_c[d]["hd95"] is not None]
+            mi_s = f"{sum(ious)/len(ious):.2f}" if ious else "—"
+            mh_s = f"{sum(hds)/len(hds):.2f}" if hds else "—"
+            md_s = f"{md:.2f}"
+            common = [d for d in done_c if d in bcp_cells and done_c[d]["test"] is not None and bcp_cells[d]["test"] is not None]
+            if m == "BCP":
+                dv_s = "+0.00"
+            elif common:
+                dv = sum(done_c[d]["test"] - bcp_cells[d]["test"] for d in common) / len(common)
+                dv_s = f"{dv:+.2f}%"
+            else:
+                dv_s = "—"
+        else:
+            md_s = mi_s = mh_s = dv_s = "—"
+        m_disp = f"**`{m}`**" if m == "Ours" else f"`{m}`"
+        lines.append(
+            f"| {wave} | {m_disp} | {desc} | {n_d}/4 | {ds_strs[0]} | {ds_strs[1]} | {ds_strs[2]} | {ds_strs[3]} | {md_s} | {mi_s} | {mh_s} | {dv_s} |"
+        )
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## 三、全量 48 格逐格明细（Val / Test Dice / IoU / HD95）",
+        "",
+        "| 方法 | 数据集 | 状态 | Val Dice | Test Dice | Δ vs BCP | Test IoU | Test HD95 (px) |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+    ])
+    for m, _, _, rr in METHODS_50PCT:
+        for ds in DATASETS:
+            rec = cell_metrics[m].get(ds)
+            if rec is not None:
+                v_s = f"{rec['val']:.2f}" if rec["val"] is not None else "—"
+                t_s = f"{rec['test']:.2f}" if rec["test"] is not None else "—"
+                i_s = f"{rec['iou']:.2f}" if rec["iou"] is not None else "—"
+                h_s = f"{rec['hd95']:.2f}" if rec["hd95"] is not None else "—"
+                b_rec = bcp_cells.get(ds)
+                if m == "BCP":
+                    d_s = "+0.00"
+                elif b_rec and b_rec["test"] is not None and rec["test"] is not None:
+                    d_s = f"{rec['test'] - b_rec['test']:+.2f}%"
+                else:
+                    d_s = "—"
+                st_s = "✅ 完赛"
+            elif (m, ds) in active_map:
+                v_s = t_s = i_s = h_s = d_s = "—"
+                st_s = f"🏃 {_read_50pct_progress(rr, ds)}"
+            else:
+                v_s = t_s = i_s = h_s = d_s = "—"
+                st_s = "⏳ 排队中"
+            lines.append(f"| `{m}` | {ds} | {st_s} | {v_s} | {t_s} | {d_s} | {i_s} | {h_s} |")
+
+    json_obj = {
+        "updated_at": ts,
+        "ratio": "50%",
+        "total_cells": 48,
+        "done_cells": total_done,
+        "queue": q_st,
+        "results": cell_metrics,
+    }
+    return "\n".join(lines) + "\n", json_obj
+
+
 def publish_bcp_create_once():
     ensure_repo_synced(BCP_CREATE_REPO, BCP_CREATE_REMOTE)
     if not (SECOND_REPO / "基线").is_dir():
@@ -601,8 +791,11 @@ def publish_bcp_create_once():
     (BCP_CREATE_REPO / "STATUS.md").write_text(status_md, encoding="utf-8")
     (BCP_CREATE_REPO / "metrics.md").write_text(metrics_md, encoding="utf-8")
     (BCP_CREATE_REPO / "status.json").write_text(json.dumps(summary_json, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    md_50, json_50 = build_50pct_report(ts)
+    (BCP_CREATE_REPO / "STATUS_50PCT.md").write_text(md_50, encoding="utf-8")
+    (BCP_CREATE_REPO / "status_50pct.json").write_text(json.dumps(json_50, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    run_git(BCP_CREATE_REPO, ["add", "STATUS.md", "metrics.md", "status.json"])
+    run_git(BCP_CREATE_REPO, ["add", "STATUS.md", "metrics.md", "status.json", "STATUS_50PCT.md", "status_50pct.json"])
     st = run_git(BCP_CREATE_REPO, ["status", "--porcelain"]).stdout.strip()
     if not st:
         print(f"[{ts}] [BCP_create] 无变化跳过", flush=True)
